@@ -391,23 +391,41 @@
     }
 
     methodCompareBodyEl.innerHTML = '';
+    const best = {
+      singleRate: Math.max(...report.comparison.map((x) => x.singleRate ?? -1)),
+      adjacentRate: Math.max(...report.comparison.map((x) => x.adjacentRate ?? -1)),
+      jumpRate: Math.max(...report.comparison.map((x) => x.jumpRate ?? -1)),
+      overallRate: Math.max(...report.comparison.map((x) => x.overallRate ?? -1))
+    };
+
     for (const r of report.comparison) {
       const tr = document.createElement('tr');
       const fmt = (v) => (v === null ? 'n/a' : v.toFixed(1) + '%');
-      const cls = (v) => (v === null ? 'num' : v >= 99.95 ? 'num is-perfect' : 'num is-gap');
 
-      const cells = [
-        [r.name, ''],
-        [r.fullNumber, 'mono'],
-        [fmt(r.singleRate), cls(r.singleRate)],
-        [fmt(r.adjacentRate), cls(r.adjacentRate)],
-        [fmt(r.jumpRate), cls(r.jumpRate)],
-        [fmt(r.overallRate), cls(r.overallRate)]
-      ];
-      for (const [text, cName] of cells) {
+      const nameTd = document.createElement('td');
+      nameTd.textContent = r.name;
+      tr.appendChild(nameTd);
+
+      const codeTd = document.createElement('td');
+      codeTd.className = 'mono';
+      codeTd.textContent = r.fullNumber;
+      tr.appendChild(codeTd);
+
+      for (const key of ['singleRate', 'adjacentRate', 'jumpRate', 'overallRate']) {
+        const val = r[key];
         const td = document.createElement('td');
-        if (cName) td.className = cName;
-        td.textContent = text;
+        const isBest = val !== null && Math.abs(val - best[key]) < 0.05;
+        td.className = val === null ? 'num' : val >= 99.95 ? 'num is-perfect' : 'num is-gap';
+
+        if (isBest) {
+          const cue = document.createElement('span');
+          cue.className = 'cue-caught';
+          cue.title = 'Best in column';
+          cue.setAttribute('aria-hidden', 'true');
+          td.appendChild(cue);
+          td.appendChild(document.createTextNode(' '));
+        }
+        td.appendChild(document.createTextNode(fmt(val)));
         tr.appendChild(td);
       }
       methodCompareBodyEl.appendChild(tr);
