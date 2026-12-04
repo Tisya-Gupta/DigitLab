@@ -489,3 +489,31 @@ test('Four schemes: pinned panels with #machine-tabs as switch-nav, controls, sp
   const specimens = require(path.join(ROOT, 'src/landing/specimens.js'));
   assert.deepEqual(specimens.buildSchemeMachines().map((m) => m.mode), ['weighted', 'weighted', 'weighted', 'table']);
 });
+
+test('Method, horizontal CTA and footer keep their contract and carry no hand-typed results', () => {
+  const index = readPage('index.html');
+  const ids = idsOf(index);
+  for (const id of ['method', 'method-heading', 'method-counts', 'method-compare-body', 'method-specimen', 'method-payload',
+    'cta', 'cta-track', 'cta-label', 'cta-heading', 'cta-stage', 'site-footer', 'go-to-top']) {
+    assert.ok(ids.has(id), `Missing id="${id}" in index.html`);
+  }
+  assert.match(index, /id="cta-label">Try it</);
+  assert.match(index, /id="cta-heading">Test your own barcode, card number, or ID</);
+  assert.match(index, /<a class="btn btn-primary btn-lg" href="lab\.html" data-transition>Open the lab/);
+  assert.ok(!/<form/i.test(index), 'landing page must not contain a contact form');
+  assert.match(index, /id="go-to-top"/);
+  assert.match(index, /Built on Luhn &middot; GS1 &middot; ISBN-10 &middot; Verhoeff/);
+
+  // Results are computed at runtime: none of them may be typed into the page or its controllers
+  const counters = require(path.join(ROOT, 'src/landing/specimens.js')).computeRuntimeCounters();
+  const gs1Rate = counters.gs1AdjacentCatchRate.toFixed(1);
+  const report = require(path.join(ROOT, 'src/landing/specimens.js')).buildMethodReport('482910537');
+  const slipped = require(path.join(ROOT, 'src/landing/specimens.js')).buildBlindSpotSteps()
+    .filter((s) => s.valid).map((s) => s.mutated);
+  for (const name of ['index.html', 'src/landing/landing.js', 'src/landing/scene3d.js', 'src/landing/fallback2d.js', 'src/landing/motion.js']) {
+    const src = readPage(name);
+    assert.ok(!src.includes(gs1Rate), `${name} hardcodes ${gs1Rate}`);
+    assert.ok(!new RegExp(`\\b${report.totalMutations}\\b`).test(src), `${name} hardcodes ${report.totalMutations}`);
+    for (const m of slipped) assert.ok(!src.includes(m), `${name} hardcodes slipped number ${m}`);
+  }
+});

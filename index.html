@@ -337,69 +337,85 @@
       </div>
     </section>
 
-    <!-- 5. Method & Comparison -->
-    <section class="band" id="method" aria-labelledby="method-heading">
-      <div class="band-head">
-        <div>
-          <span class="band-kicker">04 &middot; Method</span>
-          <h2 class="band-title" id="method-heading">Exhaustive mutation testing</h2>
-          <p class="band-copy">
+    <!-- 5. Method (Fig. 5 + Table 1) -->
+    <section class="section method" id="method" aria-labelledby="method-heading">
+      <div class="section-inner">
+        <header class="method-head">
+          <span class="band-kicker" data-fade>04 &middot; Method</span>
+          <h2 class="display-title" id="method-heading" data-reveal="lines">Exhaustive mutation testing</h2>
+          <p class="band-copy" data-fade>
             Instead of random sampling, the simulator enumerates every possible mistake in each class and verifies each one against the real check-digit function.
           </p>
-        </div>
-        <span class="fig-caption" id="method-fig-caption">Fig. 5 — Exhaustive mutation coverage</span>
-      </div>
+        </header>
 
-      <div class="method-grid">
-        <div class="method-card">
-          <div class="method-card-head">
-            <span>Exhaustive counts per class</span>
-            <span class="fig-caption" id="method-specimen">—</span>
+        <div class="method-grid">
+          <div class="method-card" data-fade>
+            <div class="method-card-head">
+              <span class="label">Fig. 5 &mdash; Exhaustive counts per class</span>
+              <span class="method-card-meta mono" id="method-specimen">&mdash;</span>
+            </div>
+            <div id="method-counts" class="method-counts"></div>
+            <p class="method-legend">
+              <span><span class="cue-caught" aria-hidden="true"></span> Caught</span>
+              <span><span class="cue-slipped" aria-hidden="true"></span> Slipped</span>
+              <span class="method-legend-note">Bar length = share of all mutations tested</span>
+            </p>
           </div>
-          <div id="method-counts" class="method-counts"></div>
-        </div>
 
-        <div class="method-card">
-          <div class="method-card-head">
-            <span>Table 1. Four-scheme comparison on identical 9-digit payload</span>
-            <span class="fig-caption" id="method-payload">—</span>
-          </div>
-          <div class="table-wrap">
-            <table class="method-table">
-              <thead>
-                <tr>
-                  <th>Scheme</th>
-                  <th>Code</th>
-                  <th class="num">Single</th>
-                  <th class="num">Adjacent</th>
-                  <th class="num">Jump</th>
-                  <th class="num">Overall</th>
-                </tr>
-              </thead>
-              <tbody id="method-compare-body"></tbody>
-            </table>
+          <div class="method-card" data-fade data-fade-delay="90">
+            <div class="method-card-head">
+              <span class="label">Table 1 &mdash; Four-scheme comparison on one 9-digit payload</span>
+              <span class="method-card-meta mono" id="method-payload">&mdash;</span>
+            </div>
+            <div class="table-wrap">
+              <table class="method-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Scheme</th>
+                    <th scope="col">Code</th>
+                    <th scope="col" class="num">Single</th>
+                    <th scope="col" class="num">Adjacent</th>
+                    <th scope="col" class="num">Jump</th>
+                    <th scope="col" class="num">Overall</th>
+                  </tr>
+                </thead>
+                <tbody id="method-compare-body"></tbody>
+              </table>
+            </div>
+            <p class="method-legend"><span><span class="cue-caught" aria-hidden="true"></span> Best in column</span></p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 6. CTA -->
-    <section class="band band-cta" id="cta" aria-labelledby="cta-heading">
-      <div class="ambient-stage ambient-stage-cta" id="cta-stage" aria-hidden="true"></div>
-      <div class="band-head">
-        <div>
-          <span class="band-kicker">Interactive Workbench</span>
-          <h2 class="band-title" id="cta-heading">Test your own barcode, card number, or ID</h2>
-          <p class="band-copy">Run step-by-step verification, compute check digits, and inspect every mutation that slips through.</p>
+    <!-- 6. CTA: horizontal track, label + one huge line sliding across, then the lab button -->
+    <section class="cta-section" id="cta" aria-labelledby="cta-heading">
+      <div class="h-track" id="cta-track">
+        <div class="h-sticky">
+          <div class="cta-ambient" id="cta-stage" aria-hidden="true"></div>
+          <span class="label h-label" id="cta-label">Try it</span>
+          <h2 class="h-line" id="cta-heading">Test your own barcode, card number, or ID</h2>
+          <div class="h-foot">
+            <p class="h-copy">Run step-by-step verification, compute check digits, and inspect every mutation that slips through.</p>
+            <a class="btn btn-primary btn-lg" href="lab.html" data-transition>Open the lab <span class="arrow" aria-hidden="true">&#8599;</span></a>
+          </div>
         </div>
-        <a class="btn btn-primary" href="lab.html" data-transition>Open the lab</a>
       </div>
     </section>
   </main>
 
   <footer class="landing-footer" id="site-footer">
-    <span>Check-Digit Lab &middot; Pure client-side verification &amp; exhaustive simulation</span>
-    <span><a href="lab.html" data-transition>Workbench</a> &middot; CLI: <code>node src/cli.js</code></span>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand-link" href="#hero"><span class="brand-tick" aria-hidden="true"></span> Check-Digit Lab</a>
+        <p class="footer-claim">Every number on this site is computed in your browser, from the real check-digit functions.</p>
+      </div>
+      <a class="footer-top-link" href="#hero" id="go-to-top">Back to top <span aria-hidden="true">&#8593;</span></a>
+    </div>
+    <div class="footer-bottom">
+      <span class="label">Built on Luhn &middot; GS1 &middot; ISBN-10 &middot; Verhoeff</span>
+      <span class="label"><a href="lab.html" data-transition>Workbench</a> &middot; CLI <code>node src/cli.js</code></span>
+    </div>
   </footer>
 
   <script src="vendor/three.min.js"></script>

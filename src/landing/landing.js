@@ -889,27 +889,37 @@
     if (methodSpecEl) methodSpecEl.textContent = report.specimenLabel + ' · ' + report.totalMutations + ' total';
     if (methodPayloadEl) methodPayloadEl.textContent = 'Payload ' + report.payload;
 
-    const maxTested = Math.max(1, ...report.classes.map((c) => c.tested));
+    const total = Math.max(1, report.totalMutations);
     methodCountsEl.innerHTML = '';
     for (const c of report.classes) {
       const row = document.createElement('div');
       row.className = 'method-row';
 
       const name = document.createElement('span');
+      name.className = 'method-row-name';
       name.textContent = c.shortLabel;
-
-      const bar = document.createElement('div');
-      bar.className = 'method-row-bar';
-      const fill = document.createElement('div');
-      fill.className = 'method-row-fill';
-      fill.style.width = ((c.tested / maxTested) * 100).toFixed(1) + '%';
-      bar.appendChild(fill);
 
       const num = document.createElement('span');
       num.className = 'method-row-num';
-      num.textContent = c.caught + '/' + c.tested + ' caught';
+      num.textContent = c.caught + '/' + c.tested + ' caught' + (c.slipped > 0 ? ' \u00b7 ' + c.slipped + ' slipped' : '');
 
-      row.append(name, bar, num);
+      // bar length = this class's share of all mutations; split caught (cyan) / slipped (amber outline)
+      const bar = document.createElement('div');
+      bar.className = 'method-row-bar';
+      bar.setAttribute('aria-hidden', 'true');
+      const share = document.createElement('div');
+      share.className = 'method-row-share';
+      share.style.width = ((c.tested / total) * 100).toFixed(2) + '%';
+      const caught = document.createElement('div');
+      caught.className = 'method-row-caught';
+      caught.style.width = c.tested > 0 ? ((c.caught / c.tested) * 100).toFixed(2) + '%' : '0%';
+      const slipped = document.createElement('div');
+      slipped.className = 'method-row-slipped';
+      slipped.style.width = c.tested > 0 ? ((c.slipped / c.tested) * 100).toFixed(2) + '%' : '0%';
+      share.append(caught, slipped);
+      bar.appendChild(share);
+
+      row.append(name, num, bar);
       methodCountsEl.appendChild(row);
     }
 
@@ -1055,6 +1065,30 @@
     sections.forEach((sec) => navIo.observe(sec));
   }
 
+  // --- CTA: horizontal track (label + one huge line slide across) ---
+  const ctaTrackEl = $('cta-track');
+  const ctaLineEl = $('cta-heading');
+  const ctaLabelEl = $('cta-label');
+
+  function updateCta() {
+    if (!ctaTrackEl || !ctaLineEl) return;
+    if (reducedMotion) return;
+    const rect = ctaTrackEl.getBoundingClientRect();
+    const vh = window.innerHeight;
+    if (rect.bottom < 0 || rect.top > vh) return;
+    // progress from when the track enters (top = vh) to when its sticky releases
+    const travel = Math.max(1, ctaTrackEl.offsetHeight - vh);
+    const p = Math.max(0, Math.min(1, (vh - rect.top) / (vh + travel)));
+    const vw = window.innerWidth;
+    const lineW = ctaLineEl.scrollWidth;
+    const startX = vw * 0.35;
+    const endX = Math.min(0, vw - lineW);
+    const x = startX + (endX - startX) * p;
+    ctaLineEl.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
+    // the label slides in from the right and settles at its column (slower than the line)
+    if (ctaLabelEl) ctaLabelEl.style.transform = 'translate3d(' + (startX * 0.6 * Math.max(0, 1 - p * 1.6)).toFixed(1) + 'px,0,0)';
+  }
+
   let scrollQueued = false;
   function updateScroll() {
     scrollQueued = false;
@@ -1071,6 +1105,7 @@
 
     if (blindPin) blindPin.update();
     if (machinePin) machinePin.update();
+    updateCta();
   }
 
   window.addEventListener('resize', function () {
