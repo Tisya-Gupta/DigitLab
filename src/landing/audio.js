@@ -1,6 +1,7 @@
 /**
  * Optional Web Audio API synthesizer (OFF by default, zero audio files).
- * Provides a quiet low-frequency ambient harmonic drone and subtle gate pings.
+ * Provides a quiet low-frequency ambient harmonic drone and subtle discrete tones
+ * for digit steps, swaps, scheme transitions, and caught/slipped gate verdicts.
  */
 (function (root) {
   'use strict';
@@ -27,7 +28,7 @@
       filter.connect(master);
 
       droneGain = ctx.createGain();
-      droneGain.gain.value = 0.035;
+      droneGain.gain.value = 0.032;
       droneGain.connect(filter);
 
       [110, 164.81].forEach(function (freq) {
@@ -59,17 +60,46 @@
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
 
-      osc.type = 'sine';
-      osc.frequency.value = kind === 'slipped' ? 293.66 : kind === 'caught' ? 523.25 : 392.0;
+      osc.type = kind === 'slipped' ? 'triangle' : 'sine';
+      const freq =
+        kind === 'slipped' ? 246.94 :
+        kind === 'caught' ? 523.25 :
+        kind === 'swap' ? 440.0 :
+        kind === 'transition' ? 220.0 :
+        392.0;
+
+      osc.frequency.setValueAtTime(freq, now);
+      if (kind === 'swap') {
+        osc.frequency.exponentialRampToValueAtTime(349.23, now + 0.11);
+      }
+
+      const peak = kind === 'transition' ? 0.03 : 0.042;
+      const dur = kind === 'transition' ? 0.18 : 0.14;
 
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.045, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+      gain.gain.exponentialRampToValueAtTime(peak, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
       osc.connect(gain);
       gain.connect(master);
       osc.start(now);
-      osc.stop(now + 0.16);
+      osc.stop(now + dur + 0.02);
+    }
+
+    function suspendOnLeave() {
+      if (ctx && ctx.state === 'running') {
+        ctx.suspend().catch(function () {});
+      }
+    }
+
+    if (typeof root.addEventListener === 'function') {
+      root.addEventListener('pagehide', suspendOnLeave);
+    }
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) suspendOnLeave();
+        else if (enabled && ctx && ctx.state === 'suspended') ctx.resume().catch(function () {});
+      });
     }
 
     return {

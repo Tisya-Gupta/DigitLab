@@ -24,13 +24,15 @@ test('findExampleMutation locates real slipped mutations without hardcoding', ()
   assert.equal(schemes.verify('verhoeff', '273948510628').valid, true);
 });
 
-test('buildBlindSpotSteps generates 4 dynamically verified steps for Blind Spots scene', () => {
+test('buildBlindSpotSteps generates 5 dynamically verified steps for Blind Spots scene', () => {
   const steps = specimens.buildBlindSpotSteps();
-  assert.equal(steps.length, 4);
+  assert.equal(steps.length, 5);
   assert.equal(steps[0].valid, false); // single wrong digit caught
   assert.equal(steps[1].valid, true);  // adjacent swap slipped
   assert.equal(steps[2].valid, true);  // jump swap slipped
   assert.equal(steps[3].valid, true);  // twin error slipped
+  assert.equal(steps[4].valid, false); // phonetic substitution caught
+  assert.equal(steps[4].category, 'phonetic_error');
 
   for (const s of steps) {
     const recheck = schemes.verify('gs1', s.mutated);

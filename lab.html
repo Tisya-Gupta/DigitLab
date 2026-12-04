@@ -75,6 +75,8 @@
           </div>
         </form>
 
+        <div class="lab-stage" id="lab-particle-stage" role="img" aria-label="Interactive particle visualization of the active identifier and calculation trace"></div>
+
         <div id="result-banner" class="banner hidden" role="status" aria-live="polite"></div>
 
         <div id="trace-wrap" class="trace-wrap hidden">
@@ -159,8 +161,11 @@
     </footer>
   </div>
 
+  <script src="vendor/three.min.js"></script>
   <script src="src/schemes.js"></script>
   <script src="src/simulator.js"></script>
+  <script src="src/landing/scene3d.js"></script>
+  <script src="src/landing/fallback2d.js"></script>
   <script src="src/transition.js"></script>
   <script src="app.js"></script>
 </body>

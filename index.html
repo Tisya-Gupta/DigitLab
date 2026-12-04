@@ -81,9 +81,9 @@
       <div class="band-head">
         <div>
           <span class="band-kicker">01 &middot; Blind Spots</span>
-          <h2 class="band-title" id="blind-spots-heading">Four mistake classes against a 13-digit barcode</h2>
+          <h2 class="band-title" id="blind-spots-heading">Five mistake classes against a 13-digit barcode</h2>
           <p class="band-copy">
-            Scroll through four real typing mutations on GS1 EAN-13 specimen <code>9780131103627</code>. Each mutation is verified live by <code>ValidatorSchemes.verify()</code>.
+            Scroll through five real typing mutations on GS1 EAN-13 specimen <code>9780131103627</code>. Each mutation is verified live by <code>ValidatorSchemes.verify()</code>. Phonetic pairs use configured <code>-teen/-ty</code> substitutions, not universal speech rules.
           </p>
         </div>
         <span class="fig-caption">Fig. 2 — Pinned 13-block verification gate</span>
@@ -135,6 +135,7 @@
         <span class="fig-caption">Fig. 3 — Empirical catch rates by mistake class</span>
       </div>
 
+      <div class="ambient-stage" id="counters-stage" aria-hidden="true"></div>
       <div class="counters-grid" id="counters-grid">
         <article class="counter-card">
           <div class="counter-label">Single-digit substitution</div>
@@ -188,6 +189,7 @@
           <div class="btn-group">
             <button type="button" class="btn btn-primary btn-sm" id="machine-play">Play</button>
             <button type="button" class="btn btn-ghost btn-sm" id="machine-pause">Pause</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="machine-prev">Back</button>
             <button type="button" class="btn btn-ghost btn-sm" id="machine-step">Step</button>
           </div>
           <div class="machine-speed" id="machine-speed-group" role="group" aria-label="Playback speed">
@@ -199,6 +201,7 @@
           <div class="fig-caption" id="machine-specimen-label">—</div>
         </div>
 
+        <div class="ambient-stage ambient-stage-sm" id="machine-stage" aria-hidden="true"></div>
         <div class="machine-track" id="machine-track" aria-live="polite"></div>
 
         <div class="machine-pipeline" id="machine-pipeline" role="tabpanel">
@@ -277,7 +280,8 @@
     </section>
 
     <!-- 6. CTA -->
-    <section class="band" id="cta" aria-labelledby="cta-heading">
+    <section class="band band-cta" id="cta" aria-labelledby="cta-heading">
+      <div class="ambient-stage ambient-stage-cta" id="cta-stage" aria-hidden="true"></div>
       <div class="band-head">
         <div>
           <span class="band-kicker">Interactive Workbench</span>

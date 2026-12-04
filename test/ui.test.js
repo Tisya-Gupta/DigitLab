@@ -217,7 +217,7 @@ test('Every DOM id referenced in app.js exists in lab.html', () => {
   for (const id of appIds) {
     assert.ok(htmlIds.has(id), `Missing id="${id}" in lab.html`);
   }
-  for (const id of ['main-content', 'mode-verify-btn', 'mode-compute-btn']) {
+  for (const id of ['main-content', 'mode-verify-btn', 'mode-compute-btn', 'lab-particle-stage']) {
     assert.ok(htmlIds.has(id), `Missing new id="${id}" in lab.html`);
   }
 });
@@ -228,9 +228,9 @@ test('index.html exposes preloader, sticky anchors, 3D stages, audio toggle off 
     'preloader', 'preloader-pct', 'scroll-progress-fill', 'audio-toggle', 'main-content',
     'hero', 'hero-stage', 'blind-spots', 'blind-spots-stage', 'blind-step-bar',
     'blind-digits', 'blind-total', 'blind-remainder', 'blind-verdict',
-    'counters', 'cnt-single', 'cnt-gs1-adj', 'cnt-verhoeff-adj',
-    'four-schemes', 'machine-tabs', 'machine-play', 'machine-pause', 'machine-step', 'machine-speed-group', 'machine-track',
-    'method', 'method-counts', 'method-compare-body', 'cta'
+    'counters', 'counters-stage', 'cnt-single', 'cnt-gs1-adj', 'cnt-verhoeff-adj',
+    'four-schemes', 'machine-tabs', 'machine-play', 'machine-pause', 'machine-prev', 'machine-step', 'machine-speed-group', 'machine-stage', 'machine-track',
+    'method', 'method-counts', 'method-compare-body', 'cta', 'cta-stage'
   ]) {
     assert.ok(html.includes(`id="${id}"`), `Missing id="${id}" in index.html`);
   }

@@ -51,7 +51,7 @@
   }
 
   /**
-   * Build the 4 Blind-Spot scroll steps dynamically by searching the simulator
+   * Build the 5 Blind-Spot scroll steps dynamically by searching the simulator
    * for actual caught/slipped mutations on the 13-digit GS1 specimen.
    */
   function buildBlindSpotSteps() {
@@ -62,7 +62,8 @@
       { key: 'a', category: 'single_digit', title: '(a) One wrong digit', wantSlipped: false, motion: 'flip' },
       { key: 'b', category: 'adjacent_swap', title: '(b) Adjacent swap', wantSlipped: true, motion: 'swap' },
       { key: 'c', category: 'jump_swap', title: '(c) Jump swap', wantSlipped: true, motion: 'swap' },
-      { key: 'd', category: 'twin_error', title: '(d) Twin error', wantSlipped: true, motion: 'dual' }
+      { key: 'd', category: 'twin_error', title: '(d) Twin error', wantSlipped: true, motion: 'dual' },
+      { key: 'e', category: 'phonetic_error', title: '(e) Phonetic pair', wantSlipped: false, motion: 'morph' }
     ];
 
     return specs.map(function (s) {

@@ -14,6 +14,9 @@
   const audioToggleEl = $('audio-toggle');
   const heroStageEl = $('hero-stage');
   const heroModeEl = $('hero-renderer-mode');
+  const countersStageEl = $('counters-stage');
+  const machineStageEl = $('machine-stage');
+  const ctaStageEl = $('cta-stage');
 
   const blindTrackEl = $('blind-scroll-track');
   const blindStepBarEl = $('blind-step-bar');
@@ -51,6 +54,10 @@
 
   let blindSteps = [];
   let blindSceneCtrl = null;
+  let heroSceneCtrl = null;
+  let countersStageCtrl = null;
+  let machineStageCtrl = null;
+  let ctaStageCtrl = null;
   let shared3D = null;
   let manualStepOverride = null;
   let lastRenderedStep = -1;
@@ -131,7 +138,8 @@
         applyBlindStep(idx, 1);
         if (blindTrackEl && window.innerWidth >= 860 && !reducedMotion) {
           const totalTravel = Math.max(1, blindTrackEl.offsetHeight - window.innerHeight);
-          const targetY = blindTrackEl.offsetTop + ((idx + 0.72) / 4) * totalTravel;
+          const count = Math.max(1, blindSteps.length);
+          const targetY = blindTrackEl.offsetTop + ((idx + 0.72) / count) * totalTravel;
           window.scrollTo({ top: targetY, behavior: 'smooth' });
         }
       });
@@ -152,7 +160,7 @@
     if (lastRenderedStep !== stepIdx) {
       lastRenderedStep = stepIdx;
       renderBlindReadout(step);
-      if (audio) audio.ping(step.valid ? 'slipped' : 'caught');
+      if (audio) audio.ping(step.motion === 'swap' ? 'swap' : (step.valid ? 'slipped' : 'caught'));
       const btns = blindStepBarEl ? blindStepBarEl.querySelectorAll('.blind-step-btn') : [];
       btns.forEach(function (b, i) {
         const active = i === stepIdx;
@@ -326,6 +334,10 @@
           t.classList.toggle('active', j === idx);
           t.setAttribute('aria-selected', j === idx ? 'true' : 'false');
         });
+        if (machineStageCtrl && typeof machineStageCtrl.setMode === 'function') {
+          machineStageCtrl.setMode(m.id);
+        }
+        if (audio) audio.ping('transition');
         renderMachineFrame();
       });
       machineTabsEl.appendChild(btn);
@@ -335,9 +347,18 @@
 
     const playBtn = $('machine-play');
     const pauseBtn = $('machine-pause');
+    const prevBtn = $('machine-prev');
     const stepBtn = $('machine-step');
     if (playBtn) playBtn.addEventListener('click', playMachine);
     if (pauseBtn) pauseBtn.addEventListener('click', pauseMachine);
+    if (prevBtn) prevBtn.addEventListener('click', function () {
+      pauseMachine();
+      const m = machines[activeMachineIdx];
+      if (!m) return;
+      machineStepIdx = (machineStepIdx - 1 + m.steps.length) % m.steps.length;
+      renderMachineFrame();
+      if (audio) audio.ping('step');
+    });
     if (stepBtn) stepBtn.addEventListener('click', function () {
       pauseMachine();
       stepMachine();
@@ -441,8 +462,11 @@
     }
 
     if (shared3D) {
-      if (heroStageEl) shared3D.initHero(heroStageEl, lattice);
+      if (heroStageEl) heroSceneCtrl = shared3D.initHero(heroStageEl, lattice);
       if (blindStageEl) blindSceneCtrl = shared3D.initBlindSpots(blindStageEl, steps);
+      if (countersStageEl) countersStageCtrl = shared3D.initAmbientField('counters', countersStageEl, { mode: 'wave', count: 720 });
+      if (machineStageEl) machineStageCtrl = shared3D.initAmbientField('machine', machineStageEl, { mode: 'luhn', count: 640 });
+      if (ctaStageEl) ctaStageCtrl = shared3D.initAmbientField('cta', ctaStageEl, { mode: 'lattice', count: 720 });
       if (heroModeEl) heroModeEl.textContent = reducedMotion ? 'WebGL (static)' : 'WebGL · 60fps cap';
       shared3D.ensureLoop();
       return;
@@ -450,8 +474,11 @@
 
     if (window.LabFallback2D) {
       const fb = window.LabFallback2D.createFallback2D();
-      if (heroStageEl) fb.mountHero(heroStageEl, lattice);
+      if (heroStageEl) heroSceneCtrl = fb.mountHero(heroStageEl, lattice);
       if (blindStageEl) blindSceneCtrl = fb.mountBlindSpots(blindStageEl, steps);
+      if (countersStageEl) countersStageCtrl = fb.mountAmbientField(countersStageEl, 'wave');
+      if (machineStageEl) machineStageCtrl = fb.mountAmbientField(machineStageEl, 'luhn');
+      if (ctaStageEl) ctaStageCtrl = fb.mountAmbientField(ctaStageEl, 'lattice');
       if (heroModeEl) heroModeEl.textContent = '2D Canvas';
     }
   }
@@ -520,8 +547,11 @@
     if (progressFillEl) {
       progressFillEl.style.width = (ratio * 100).toFixed(2) + '%';
     }
+    if (heroSceneCtrl && typeof heroSceneCtrl.setScrollMorph === 'function') {
+      heroSceneCtrl.setScrollMorph(ratio);
+    }
 
-    if (blindTrackEl && blindSteps.length === 4 && window.innerWidth >= 860 && !reducedMotion) {
+    if (blindTrackEl && blindSteps.length >= 4 && window.innerWidth >= 860 && !reducedMotion) {
       const rect = blindTrackEl.getBoundingClientRect();
       const totalTravel = Math.max(1, blindTrackEl.offsetHeight - window.innerHeight);
       const traveled = Math.max(0, Math.min(totalTravel, -rect.top));
@@ -531,10 +561,11 @@
       }
 
       if (manualStepOverride === null) {
+        const count = blindSteps.length;
         const norm = traveled / totalTravel;
-        const scaled = norm * 4;
-        const stepIdx = Math.min(3, Math.floor(scaled));
-        const localProgress = stepIdx === 3 && norm >= 0.99 ? 1 : Math.min(1, (scaled - stepIdx) * 1.45);
+        const scaled = norm * count;
+        const stepIdx = Math.min(count - 1, Math.floor(scaled));
+        const localProgress = stepIdx === count - 1 && norm >= 0.99 ? 1 : Math.min(1, (scaled - stepIdx) * 1.45);
         applyBlindStep(stepIdx, localProgress);
       }
     }

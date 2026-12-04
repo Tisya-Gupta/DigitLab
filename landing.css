@@ -231,7 +231,7 @@
 
 .blind-step-bar {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   border-bottom: 1px solid var(--border);
   background: var(--bg-deep);
 }
@@ -763,6 +763,28 @@
   .machine-tabs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+.ambient-stage {
+  width: 100%;
+  height: 150px;
+  border: 1px solid var(--border);
+  background: var(--bg-0);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.ambient-stage-sm {
+  height: 120px;
+  margin-bottom: 0;
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
+}
+
+.ambient-stage-cta {
+  height: 170px;
+  margin-bottom: 20px;
 }
 
 .landing-footer {
