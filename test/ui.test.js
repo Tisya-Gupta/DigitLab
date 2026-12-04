@@ -464,3 +464,28 @@ test('Blind spots: pinned 4-panel switch section with right-edge switch-nav, liv
   assert.match(js, /buildBlindSpotSteps\(\)\.slice\(0, 4\)/);
   assert.match(js, /createPin\(blindTrackEl/);
 });
+
+test('Four schemes: pinned panels with #machine-tabs as switch-nav, controls, speed and 5-node pipeline', () => {
+  const index = readPage('index.html');
+  const ids = idsOf(index);
+  for (const id of ['four-schemes', 'machine-pin-track', 'machine-shell', 'machine-stage', 'machine-panel-titles',
+    'machine-specimen-label', 'machine-tabs', 'machine-play', 'machine-pause', 'machine-prev', 'machine-step',
+    'machine-speed-group', 'machine-track', 'machine-pipeline', 'pipe-digit', 'pipe-gate', 'pipe-contrib',
+    'pipe-total', 'pipe-mod', 'machine-static', 'machine-static-list']) {
+    assert.ok(ids.has(id), `Missing id="${id}" in index.html`);
+  }
+  assert.match(index, /class="switch-nav machine-tabs" id="machine-tabs" role="tablist"/);
+  for (const speed of ['0.5', '1', '2']) {
+    assert.match(index, new RegExp(`class="pill-speed[^"]*" data-speed="${speed}" aria-pressed="(true|false)"`));
+  }
+  // pipeline order: digit -> gate -> contrib -> total -> mod
+  const order = ['pipe-digit', 'pipe-gate', 'pipe-contrib', 'pipe-total', 'pipe-mod'].map((id) => index.indexOf(`id="${id}"`));
+  assert.deepEqual([...order].sort((a, b) => a - b), order);
+
+  // node labels follow buildSchemeMachines() mode
+  const js = readPage('src/landing/landing.js');
+  assert.match(js, /m\.mode === 'table'/);
+  assert.match(js, /createPin\(machinePinTrackEl/);
+  const specimens = require(path.join(ROOT, 'src/landing/specimens.js'));
+  assert.deepEqual(specimens.buildSchemeMachines().map((m) => m.mode), ['weighted', 'weighted', 'weighted', 'table']);
+});

@@ -260,67 +260,80 @@
       </div>
     </section>
 
-    <!-- 4. Four Schemes ("Inside the Machine") -->
-    <section class="band" id="four-schemes" aria-labelledby="four-schemes-heading">
-      <div class="band-head">
-        <div>
-          <span class="band-kicker">03 &middot; Four Schemes</span>
-          <h2 class="band-title" id="four-schemes-heading">Inside the check-digit machines</h2>
-          <p class="band-copy">
-            Step through the live calculation trace returned by <code>ValidatorSchemes.verify()</code> for each standard.
-          </p>
+    <!-- 4. Four schemes (Fig. 4): pinned switch section, one panel per buildSchemeMachines() entry -->
+    <section class="pin-section machines" id="four-schemes" aria-labelledby="four-schemes-heading">
+      <div class="section pin-intro">
+        <div class="section-inner">
+          <span class="band-kicker" data-fade>03 &middot; Four schemes</span>
+          <h2 class="display-title" id="four-schemes-heading" data-reveal="lines">Inside the check-digit machines</h2>
+          <p class="band-copy" data-fade>Scroll to step through the live calculation trace that <code>ValidatorSchemes.verify()</code> returns for each standard, or take over with the controls.</p>
+          <p class="fig-caption pin-fig" data-fade>Fig. 4 &mdash; Digit-by-digit pipeline</p>
         </div>
-        <span class="fig-caption">Fig. 4 — Digit-by-digit pipeline</span>
       </div>
 
-      <div class="machine-shell" id="machine-shell">
-        <div class="machine-tabs" id="machine-tabs" role="tablist" aria-label="Scheme stations"></div>
+      <div class="pin-track machine-pin" id="machine-pin-track">
+        <div class="pin-sticky machine-shell" id="machine-shell">
+          <div class="pin-stage machine-stage" id="machine-stage" aria-hidden="true"></div>
 
-        <div class="machine-controls">
-          <div class="btn-group">
-            <button type="button" class="btn btn-primary btn-sm" id="machine-play">Play</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="machine-pause">Pause</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="machine-prev">Back</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="machine-step">Step</button>
+          <div class="pin-head">
+            <span class="label pin-counter" aria-hidden="true"><span class="pin-counter-now" data-pin-now>01</span> / <span data-pin-total>04</span></span>
+            <div class="pin-titles" id="machine-panel-titles" aria-hidden="true"></div>
+            <p class="machine-specimen mono" id="machine-specimen-label">&mdash;</p>
           </div>
-          <div class="machine-speed" id="machine-speed-group" role="group" aria-label="Playback speed">
-            <span class="fig-caption">Speed</span>
-            <button type="button" class="pill-speed" data-speed="0.5">0.5&times;</button>
-            <button type="button" class="pill-speed active" data-speed="1">1&times;</button>
-            <button type="button" class="pill-speed" data-speed="2">2&times;</button>
+
+          <div class="switch-nav machine-tabs" id="machine-tabs" role="tablist" aria-label="Scheme stations" aria-orientation="vertical"></div>
+
+          <div class="machine-body">
+            <div class="machine-track" id="machine-track" aria-live="polite"></div>
+
+            <div class="machine-controls">
+              <div class="btn-group" role="group" aria-label="Playback">
+                <button type="button" class="btn btn-primary btn-sm" id="machine-play">Play</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="machine-pause">Pause</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="machine-prev">Back</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="machine-step">Step</button>
+              </div>
+              <div class="machine-speed" id="machine-speed-group" role="group" aria-label="Playback speed">
+                <span class="label">Speed</span>
+                <button type="button" class="pill-speed" data-speed="0.5" aria-pressed="false">0.5&times;</button>
+                <button type="button" class="pill-speed active" data-speed="1" aria-pressed="true">1&times;</button>
+                <button type="button" class="pill-speed" data-speed="2" aria-pressed="false">2&times;</button>
+              </div>
+            </div>
           </div>
-          <div class="fig-caption" id="machine-specimen-label">—</div>
+
+          <div class="pin-readout machine-pipeline" id="machine-pipeline" role="tabpanel" aria-labelledby="four-schemes-heading">
+            <div class="pipe-node">
+              <div class="readout-label">Active digit</div>
+              <div class="pipe-val" id="pipe-digit">&mdash;</div>
+            </div>
+            <div class="pipe-connector" aria-hidden="true"><span class="pipe-dot"></span></div>
+            <div class="pipe-node">
+              <div class="readout-label" id="pipe-gate-label">Weight gate</div>
+              <div class="pipe-val" id="pipe-gate">&mdash;</div>
+            </div>
+            <div class="pipe-connector" aria-hidden="true"><span class="pipe-dot"></span></div>
+            <div class="pipe-node">
+              <div class="readout-label" id="pipe-contrib-label">Contribution</div>
+              <div class="pipe-val" id="pipe-contrib">&mdash;</div>
+            </div>
+            <div class="pipe-connector" aria-hidden="true"><span class="pipe-dot"></span></div>
+            <div class="pipe-node">
+              <div class="readout-label" id="pipe-total-label">Running total</div>
+              <div class="pipe-val" id="pipe-total">&mdash;</div>
+            </div>
+            <div class="pipe-connector" aria-hidden="true"><span class="pipe-dot"></span></div>
+            <div class="pipe-node">
+              <div class="readout-label">Mod gate</div>
+              <div class="pipe-val" id="pipe-mod">&mdash;</div>
+            </div>
+          </div>
         </div>
+      </div>
 
-        <div class="ambient-stage ambient-stage-sm" id="machine-stage" aria-hidden="true"></div>
-        <div class="machine-track" id="machine-track" aria-live="polite"></div>
-
-        <div class="machine-pipeline" id="machine-pipeline" role="tabpanel">
-          <div class="pipe-node">
-            <div class="readout-label">Active digit</div>
-            <div class="pipe-val" id="pipe-digit">—</div>
-          </div>
-          <div class="pipe-connector" aria-hidden="true"><span class="pipe-dot"></span></div>
-          <div class="pipe-node">
-            <div class="readout-label" id="pipe-gate-label">Weight gate</div>
-            <div class="pipe-val is-caught" id="pipe-gate">—</div>
-          </div>
-          <div class="pipe-connector" aria-hidden="true"><span class="pipe-dot"></span></div>
-          <div class="pipe-node">
-            <div class="readout-label" id="pipe-contrib-label">Contribution</div>
-            <div class="pipe-val" id="pipe-contrib">—</div>
-          </div>
-          <div class="pipe-connector" aria-hidden="true"><span class="pipe-dot"></span></div>
-          <div class="pipe-node">
-            <div class="readout-label" id="pipe-total-label">Running total</div>
-            <div class="pipe-val" id="pipe-total">—</div>
-          </div>
-          <div class="pipe-connector" aria-hidden="true"><span class="pipe-dot"></span></div>
-          <div class="pipe-node">
-            <div class="readout-label">Mod gate</div>
-            <div class="pipe-val is-caught" id="pipe-mod">—</div>
-          </div>
-        </div>
+      <!-- Reduced motion: one static figure per scheme (the controls above stay usable, unpinned) -->
+      <div class="section pin-static" id="machine-static" hidden>
+        <div class="section-inner pin-static-list" id="machine-static-list"></div>
       </div>
     </section>
 

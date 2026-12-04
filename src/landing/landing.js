@@ -703,6 +703,10 @@
         : 'mod ' + m.modulus;
     }
 
+    const finished = machineStepIdx === m.steps.length - 1;
+    pipeModEl.className = 'pipe-val' + (finished ? (m.valid ? ' is-caught' : ' is-slipped') : '');
+    renderedMachineKey = activeMachineIdx + ':' + machineStepIdx;
+
     const pipeEl = $('machine-pipeline');
     if (pipeEl && !reducedMotion) {
       pipeEl.classList.remove('is-pulsing');
@@ -738,44 +742,101 @@
     machineTimer = window.setInterval(stepMachine, intervalMs);
   }
 
+  // --- Four schemes: pinned panels (one per scheme); scroll scrubs the trace ---
+  const machineSectionEl = $('four-schemes');
+  const machinePinTrackEl = $('machine-pin-track');
+  const machineTitlesEl = $('machine-panel-titles');
+  const machineStaticEl = $('machine-static');
+  const machineStaticListEl = $('machine-static-list');
+  let machinePin = null;
+  let machineManual = false; // user took over with Play / Step / Back
+  let renderedMachineKey = '';
+
+  function selectMachine(idx, opts) {
+    const m = machines[idx];
+    if (!m) return;
+    const changed = idx !== activeMachineIdx || renderedMachineKey === '';
+    if (changed) {
+      pauseMachine();
+      machineManual = false;
+      activeMachineIdx = idx;
+      setSwitchActive(machineTabsEl, '.switch-item', idx);
+      setPanelTitles(machineTitlesEl, idx);
+      setPinCounter(machineSectionEl, idx, machines.length);
+      if (machineStageCtrl && typeof machineStageCtrl.setMode === 'function') machineStageCtrl.setMode(m.id);
+      if (audio) audio.ping('transition');
+    }
+    if (opts && typeof opts.step === 'number') {
+      machineStepIdx = Math.max(0, Math.min(m.steps.length - 1, opts.step));
+    } else if (changed) {
+      machineStepIdx = 0;
+    }
+    if (changed || renderedMachineKey !== activeMachineIdx + ':' + machineStepIdx) renderMachineFrame();
+  }
+
+  function buildMachineStatic(list) {
+    if (!machineStaticListEl) return;
+    machineStaticListEl.innerHTML = '';
+    list.forEach(function (m) {
+      const fig = document.createElement('figure');
+      fig.className = 'static-fig';
+      const title = document.createElement('h3');
+      title.className = 'static-fig-title';
+      title.textContent = m.name;
+      const track = document.createElement('div');
+      track.className = 'machine-track';
+      track.setAttribute('aria-hidden', 'true');
+      m.steps.forEach(function (st) {
+        const cell = document.createElement('div');
+        cell.className = 'm-cell is-done';
+        cell.textContent = st.char;
+        track.appendChild(cell);
+      });
+      const cap = document.createElement('figcaption');
+      cap.className = 'readout-foot';
+      const left = document.createElement('span');
+      const cue = document.createElement('span');
+      cue.className = m.valid ? 'cue-caught' : 'cue-slipped';
+      cue.setAttribute('aria-hidden', 'true');
+      left.append(cue, document.createTextNode(' ' + (m.mode === 'table'
+        ? 'Final dihedral state ' + m.total + (m.valid ? ' \u2192 valid' : ' \u2192 invalid')
+        : m.total + ' mod ' + m.modulus + ' = ' + m.remainder + (m.valid ? ' \u2192 valid' : ' \u2192 invalid'))));
+      const right = document.createElement('span');
+      right.className = 'fig-caption';
+      right.textContent = m.label + ' \u00b7 ' + m.variant;
+      cap.append(left, right);
+      fig.append(title, track, cap);
+      machineStaticListEl.appendChild(fig);
+    });
+  }
+
   function initMachines(list) {
     machines = list;
     if (!machineTabsEl) return;
     machineTabsEl.innerHTML = '';
+    if (machineTitlesEl) machineTitlesEl.innerHTML = '';
 
     machines.forEach(function (m, idx) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'machine-tab' + (idx === 0 ? ' active' : '');
-      btn.setAttribute('role', 'tab');
-      btn.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
-      btn.textContent = m.name;
+      const btn = buildSwitchItem(m.name, idx, idx === 0);
+      btn.classList.add('machine-tab');
       btn.addEventListener('click', function () {
-        pauseMachine();
-        activeMachineIdx = idx;
-        machineStepIdx = 0;
-        machineTabsEl.querySelectorAll('.machine-tab').forEach(function (t, j) {
-          t.classList.toggle('active', j === idx);
-          t.setAttribute('aria-selected', j === idx ? 'true' : 'false');
-        });
-        if (machineStageCtrl && typeof machineStageCtrl.setMode === 'function') {
-          machineStageCtrl.setMode(m.id);
-        }
-        if (audio) audio.ping('transition');
-        renderMachineFrame();
+        if (machinePin && isPinMode()) machinePin.jumpTo(idx);
+        else selectMachine(idx, { step: 0 });
       });
       machineTabsEl.appendChild(btn);
+      if (machineTitlesEl) machineTitlesEl.appendChild(buildTitleEl('', m.name));
     });
 
-    wireTablistArrows(machineTabsEl, '.machine-tab');
+    wireTablistArrows(machineTabsEl, '.switch-item');
 
     const playBtn = $('machine-play');
     const pauseBtn = $('machine-pause');
     const prevBtn = $('machine-prev');
     const stepBtn = $('machine-step');
-    if (playBtn) playBtn.addEventListener('click', playMachine);
-    if (pauseBtn) pauseBtn.addEventListener('click', pauseMachine);
+    if (playBtn) playBtn.addEventListener('click', function () { machineManual = true; playMachine(); });
+    if (pauseBtn) pauseBtn.addEventListener('click', function () { machineManual = true; pauseMachine(); });
     if (prevBtn) prevBtn.addEventListener('click', function () {
+      machineManual = true;
       pauseMachine();
       const m = machines[activeMachineIdx];
       if (!m) return;
@@ -784,6 +845,7 @@
       if (audio) audio.ping('step');
     });
     if (stepBtn) stepBtn.addEventListener('click', function () {
+      machineManual = true;
       pauseMachine();
       stepMachine();
     });
@@ -793,12 +855,28 @@
         machineSpeed = Number(btn.dataset.speed) || 1;
         document.querySelectorAll('.pill-speed').forEach(function (b) {
           b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
         });
         if (machineTimer !== null) playMachine();
       });
     });
 
-    renderMachineFrame();
+    buildMachineStatic(machines);
+    if (!isPinMode()) {
+      if (machineStaticEl) machineStaticEl.hidden = false;
+      if (machinePinTrackEl) machinePinTrackEl.classList.add('is-static');
+    }
+
+    machinePin = createPin(machinePinTrackEl, machines.length, function (idx, local, fromJump) {
+      const m = machines[idx];
+      if (!m) return;
+      if (fromJump) return selectMachine(idx, { step: 0 });
+      if (idx !== activeMachineIdx) return selectMachine(idx, { step: Math.floor(local * (m.steps.length - 1)) });
+      if (machineManual) return;
+      selectMachine(idx, { step: Math.round(local * (m.steps.length - 1)) });
+    });
+
+    selectMachine(0, { step: 0 });
   }
 
   const methodSpecEl = $('method-specimen');
@@ -992,6 +1070,7 @@
     updateGlance();
 
     if (blindPin) blindPin.update();
+    if (machinePin) machinePin.update();
   }
 
   window.addEventListener('resize', function () {
