@@ -543,3 +543,31 @@ test('lab.html: same chrome, no pinning/smooth scroll, KPI ring gauges added wit
     assert.ok(ids.has(id), `Missing id="${id}" in lab.html`);
   }
 });
+
+test('Motion rules: smooth scroll gated to >1024px + motion OK, mobile pins capped, reduced-motion fallbacks', () => {
+  const motion = readPage('src/landing/motion.js');
+  assert.match(motion, /const LERP = 0\.1;/);
+  assert.match(motion, /!reducedMotion && root\.innerWidth > 1024/);
+  const css = readPage('landing.css');
+  const theme = readPage('theme.css');
+  assert.match(theme, /--ease-out: cubic-bezier\(0\.16, 1, 0\.3, 1\)/);
+  assert.match(theme, /--ease: cubic-bezier\(0\.2, 0\.7, 0\.2, 1\)/);
+  assert.match(theme, /--focus: 1\.5px solid var\(--caught\)/);
+  assert.match(theme, /@media \(max-width: 768px\)[\s\S]*--frame: 8px/);
+  assert.match(css, /@media \(max-width: 768px\)[\s\S]*\.pin-track \{\s*height: 200vh;/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.h-track \{\s*height: auto;/);
+  // switch-nav stays in the tab order when hidden (opacity only)
+  assert.match(css, /\.switch-nav:focus-within/);
+  assert.ok(!/\.switch-nav \{[^}]*visibility: hidden/.test(css));
+  // landing controller honours reduced motion for pins, flying cards, counters and the preloader
+  const js = readPage('src/landing/landing.js');
+  assert.match(js, /function isPinMode\(\) \{\s*return !reducedMotion;/);
+  assert.match(js, /if \(reducedMotion\) \{\s*glanceCards\.forEach/);
+  assert.match(js, /if \(reducedMotion\) return showFinal\(\);/);
+  assert.match(js, /if \(reducedMotion\) return resolve\(\);/);
+  // one shared renderer, DPR capped at 2, quiet WebGL probe before falling back to 2D
+  const scene = readPage('src/landing/scene3d.js');
+  assert.match(scene, /Math\.min\(window\.devicePixelRatio \|\| 1, 2\)/);
+  assert.match(scene, /getContext\('webgl2'\) \|\| probe\.getContext\('webgl'\)/);
+  assert.match(scene, /IntersectionObserver/);
+});

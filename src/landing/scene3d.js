@@ -88,6 +88,14 @@
     const THREE = root.THREE;
     if (!THREE) return null;
 
+    // Probe first so a browser without WebGL falls back to 2D quietly
+    try {
+      const probe = document.createElement('canvas');
+      if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) return null;
+    } catch (_) {
+      return null;
+    }
+
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });

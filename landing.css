@@ -456,6 +456,8 @@
   position: absolute;
   left: 0;
   top: 0;
+  /* fill the mask so a 105% shift always clears it, whatever the line count */
+  height: 100%;
   margin: 0;
   display: flex;
   align-items: baseline;
@@ -494,16 +496,17 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  /* hidden by opacity only, so keyboard users can still Tab into it */
   opacity: 0;
-  visibility: hidden;
-  transition: opacity 400ms var(--ease), transform 400ms var(--ease-out), visibility 0s linear 400ms;
+  pointer-events: none;
+  transition: opacity 400ms var(--ease), transform 400ms var(--ease-out);
 }
 
-.pin-sticky.is-pinned .switch-nav {
+.pin-sticky.is-pinned .switch-nav,
+.switch-nav:focus-within {
   opacity: 1;
-  visibility: visible;
+  pointer-events: auto;
   transform: translate(0, -50%);
-  transition: opacity 400ms var(--ease), transform 400ms var(--ease-out);
 }
 
 .switch-item {
@@ -685,7 +688,14 @@
   transform: none;
 }
 
-/* 2D Fallback Blocks */
+/* 2D Fallback Blocks (no WebGL / <=768px): centred in the pinned stage */
+.blind-canvas-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 calc(var(--gutter) + 220px) 0 var(--gutter);
+}
+
 .fallback-blocks {
   display: flex;
   flex-wrap: wrap;
@@ -1516,9 +1526,259 @@
   letter-spacing: 0;
 }
 
-/* ---------- Responsive + reduced motion (P9) ---------- */
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .glance-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .glance-card {
+    min-height: 280px;
+  }
+}
+
 @media (max-width: 1024px) {
   .method-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero-foot {
     grid-template-columns: 1fr;
+  }
+  .hero-actions {
+    justify-self: start;
+  }
+  .switch-label {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero {
+    padding-bottom: calc(var(--frame) + 120px);
+  }
+  .hero-scrim {
+    background: linear-gradient(0deg, rgba(4, 20, 26, 0.95) 0%, rgba(4, 20, 26, 0.6) 55%, rgba(4, 20, 26, 0.2) 100%);
+  }
+  .hero-meta {
+    left: var(--gutter);
+    right: auto;
+    bottom: calc(var(--frame) + 64px);
+  }
+  .hero-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .perf-notes,
+  .stat-grid,
+  .glance-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stat-ring {
+    margin-bottom: 28px;
+  }
+  .glance-card {
+    min-height: 0;
+  }
+  .glance-name {
+    padding-top: 28px;
+  }
+
+  /* pins capped at 200vh */
+  .pin-track {
+    height: 200vh;
+  }
+
+  .pin-head {
+    right: var(--gutter);
+    top: calc(var(--frame) + var(--nav-h) + 8px);
+  }
+  .pin-title {
+    font-size: clamp(24px, 7vw, 32px);
+    white-space: normal;
+  }
+  .pin-titles {
+    height: 2.3em;
+    font-size: clamp(24px, 7vw, 32px);
+  }
+  .pin-title,
+  .pin-titles .pin-title {
+    width: 100%;
+  }
+
+  /* switch-nav becomes a bottom bar of 4 dots */
+  .switch-nav {
+    top: auto;
+    right: var(--gutter);
+    bottom: calc(var(--frame) + 6px);
+    flex-direction: row;
+    gap: 0;
+    transform: translateY(8px);
+  }
+  .pin-sticky.is-pinned .switch-nav,
+  .switch-nav:focus-within {
+    transform: none;
+  }
+  .switch-item {
+    min-width: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+  .switch-label {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .pin-readout {
+    bottom: calc(var(--frame) + 56px);
+  }
+  .blind-readout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .readout-cell-digits {
+    grid-column: 1 / -1;
+  }
+  .readout-cell,
+  .readout-cell + .readout-cell {
+    padding: 10px 10px 8px 0;
+    border-left: 0;
+  }
+  .blind-readout .readout-cell:nth-child(3) {
+    padding-left: 10px;
+    border-left: 1px solid var(--hair);
+  }
+  .blind-readout .readout-cell:nth-child(4) {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--hair);
+  }
+  .readout-foot {
+    font-size: 13px;
+  }
+
+  /* blind stage: 2D blocks sit between the title and the readout */
+  .blind-canvas-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 150px var(--gutter) 260px;
+  }
+  .fallback-blocks {
+    gap: 4px;
+    padding: 0;
+  }
+  .fb-block {
+    width: 24px;
+    height: 34px;
+    font-size: 15px;
+  }
+  .fb-gate {
+    margin-left: 6px;
+    padding: 8px 6px;
+    font-size: 10px;
+  }
+
+  /* machine: a column inside the sticky viewport */
+  .machine-shell {
+    display: flex;
+    flex-direction: column;
+    padding: calc(var(--frame) + var(--nav-h) + 8px) var(--gutter) calc(var(--frame) + 56px);
+    gap: 14px;
+  }
+  .machine-shell .pin-head,
+  .machine-shell .machine-body,
+  .machine-shell .pin-readout {
+    position: static;
+    transform: none;
+  }
+  .machine-specimen {
+    margin-top: 6px;
+    font-size: 11px;
+  }
+  .machine-track {
+    gap: 3px;
+    margin-bottom: 12px;
+  }
+  .m-cell {
+    width: 21px;
+    height: 34px;
+    font-size: 14px;
+  }
+  .m-cell-idx {
+    display: none;
+  }
+  .m-cell.is-active {
+    transform: translateY(-3px);
+  }
+  .machine-controls {
+    gap: 8px 12px;
+  }
+  .machine-controls .btn-sm,
+  .pill-speed {
+    min-height: 44px;
+  }
+  .machine-pipeline {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: auto;
+  }
+  .pipe-connector {
+    display: none;
+  }
+  .pipe-node,
+  .pipe-connector + .pipe-node,
+  .pipe-node + .pipe-connector + .pipe-node {
+    padding: 8px 8px 6px 0;
+  }
+  .pipe-node:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .method-row {
+    font-size: 13px;
+  }
+  .h-line {
+    font-size: 64px;
+  }
+  .landing-footer {
+    padding-bottom: calc(var(--frame) + 72px);
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .preloader,
+  .preloader-wordmark,
+  .ring-fill,
+  .stat-ring-rest,
+  .pin-title,
+  .switch-nav,
+  .switch-dot::after,
+  .m-cell,
+  .enter-choice::after {
+    transition: none !important;
+  }
+  .preloader-enter {
+    animation: none;
+  }
+  .machine-pipeline.is-pulsing .pipe-dot {
+    animation: none;
+    opacity: 0;
+  }
+  .h-track {
+    height: auto;
+  }
+  .h-sticky {
+    position: relative;
+    height: auto;
+    min-height: 0;
+    padding-top: clamp(80px, 9vw, 150px);
+    padding-bottom: clamp(80px, 9vw, 150px);
+  }
+  .h-line {
+    white-space: normal;
+    width: auto;
+    font-size: var(--fs-display);
   }
 }
