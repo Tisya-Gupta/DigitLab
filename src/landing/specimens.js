@@ -61,8 +61,8 @@
     const specs = [
       { key: 'a', category: 'single_digit', title: '(a) One wrong digit', wantSlipped: false, motion: 'flip' },
       { key: 'b', category: 'adjacent_swap', title: '(b) Adjacent swap', wantSlipped: true, motion: 'swap' },
-      { key: 'c', category: 'jump_swap', title: '(c) Jump swap (2 apart)', wantSlipped: true, motion: 'swap' },
-      { key: 'd', category: 'twin_error', fallbackCategory: 'phonetic_error', title: '(d) Twin / phonetic change', wantSlipped: true, motion: 'dual' }
+      { key: 'c', category: 'jump_swap', title: '(c) Jump swap', wantSlipped: true, motion: 'swap' },
+      { key: 'd', category: 'twin_error', title: '(d) Twin error', wantSlipped: true, motion: 'dual' }
     ];
 
     return specs.map(function (s) {

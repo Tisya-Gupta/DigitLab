@@ -69,7 +69,7 @@
         }
         const gate = document.createElement('div');
         gate.className = 'fb-gate ' + (step.valid ? 'is-slipped' : 'is-caught');
-        gate.textContent = step.valid ? 'PASS' : 'FAIL';
+        gate.textContent = step.valid ? '□ Slipped' : '■ Caught';
         wrap.appendChild(gate);
       }
 

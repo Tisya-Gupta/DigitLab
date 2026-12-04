@@ -219,7 +219,7 @@
 /* Blind spots pinned scroll track */
 .blind-scroll-track {
   position: relative;
-  min-height: 290vh;
+  min-height: 400vh;
 }
 
 .blind-sticky {
@@ -302,6 +302,10 @@
   font-weight: 600;
   letter-spacing: 0.05em;
   color: var(--ink);
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .readout-val.is-caught {
@@ -361,14 +365,18 @@
 
 .fb-block.is-caught {
   border-color: var(--caught);
+  border-bottom: 2px solid var(--caught);
   background: var(--caught-bg);
   color: var(--caught);
+  transform: translateY(-12px);
 }
 
 .fb-block.is-slipped {
   border-color: var(--slipped);
+  border-bottom: 2px solid var(--slipped);
   background: var(--slipped-bg);
   color: var(--slipped);
+  transform: translateY(-12px);
 }
 
 .fb-gate {

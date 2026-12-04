@@ -87,10 +87,33 @@
 
     blindTotalEl.textContent = String(step.total);
     blindRemEl.textContent = step.total + ' mod ' + step.modulus + ' = ' + step.remainder;
-    blindVerdictEl.textContent = step.valid ? 'SLIPPED (PASS)' : 'CAUGHT (FAIL)';
+    blindVerdictEl.innerHTML = '';
+    const cue = document.createElement('span');
+    cue.className = step.valid ? 'cue-slipped' : 'cue-caught';
+    cue.setAttribute('aria-hidden', 'true');
+    blindVerdictEl.appendChild(cue);
+    blindVerdictEl.appendChild(document.createTextNode(step.valid ? 'Slipped' : 'Caught'));
     blindVerdictEl.className = 'readout-val ' + (step.valid ? 'is-slipped' : 'is-caught');
     blindExplEl.textContent = step.reason;
     blindDescEl.textContent = step.description;
+  }
+
+  function wireTablistArrows(container, selector) {
+    if (!container) return;
+    container.addEventListener('keydown', function (e) {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+      const tabs = Array.from(container.querySelectorAll(selector));
+      const idx = tabs.indexOf(document.activeElement);
+      if (idx < 0) return;
+      e.preventDefault();
+      let next = idx;
+      if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = tabs.length - 1;
+      tabs[next].focus();
+      tabs[next].click();
+    });
   }
 
   function buildBlindButtons(steps) {
@@ -106,9 +129,15 @@
       btn.addEventListener('click', function () {
         manualStepOverride = idx;
         applyBlindStep(idx, 1);
+        if (blindTrackEl && window.innerWidth >= 860 && !reducedMotion) {
+          const totalTravel = Math.max(1, blindTrackEl.offsetHeight - window.innerHeight);
+          const targetY = blindTrackEl.offsetTop + ((idx + 0.72) / 4) * totalTravel;
+          window.scrollTo({ top: targetY, behavior: 'smooth' });
+        }
       });
       blindStepBarEl.appendChild(btn);
     });
+    wireTablistArrows(blindStepBarEl, '.blind-step-btn');
   }
 
   function applyBlindStep(stepIdx, localProgress) {
