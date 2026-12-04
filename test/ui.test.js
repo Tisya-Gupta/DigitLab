@@ -119,7 +119,7 @@ function createMockElement(tag, id) {
 }
 
 function bootAppInSandbox() {
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(ROOT, 'lab.html'), 'utf8');
   const idsInHtml = new Set();
   const idRegex = /\bid="([^"]+)"/g;
   let match;
@@ -206,8 +206,8 @@ function bootAppInSandbox() {
   };
 }
 
-test('Every DOM id referenced in app.js exists in index.html', () => {
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+test('Every DOM id referenced in app.js exists in lab.html', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'lab.html'), 'utf8');
   const appSrc = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
 
   const htmlIds = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
@@ -215,8 +215,31 @@ test('Every DOM id referenced in app.js exists in index.html', () => {
 
   assert.ok(appIds.length > 10);
   for (const id of appIds) {
-    assert.ok(htmlIds.has(id), `Missing id="${id}" in index.html`);
+    assert.ok(htmlIds.has(id), `Missing id="${id}" in lab.html`);
   }
+  for (const id of ['main-content', 'mode-verify-btn', 'mode-compute-btn', 'lab-particle-stage']) {
+    assert.ok(htmlIds.has(id), `Missing new id="${id}" in lab.html`);
+  }
+});
+
+test('index.html exposes preloader, sticky anchors, 3D stages, audio toggle off by default, and lab.html links', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  for (const id of [
+    'preloader', 'preloader-pct', 'scroll-progress-fill', 'audio-toggle', 'main-content',
+    'hero', 'hero-stage', 'blind-spots', 'blind-spots-stage', 'blind-step-bar',
+    'blind-digits', 'blind-total', 'blind-remainder', 'blind-verdict',
+    'counters', 'counters-stage', 'cnt-single', 'cnt-gs1-adj', 'cnt-verhoeff-adj',
+    'four-schemes', 'machine-tabs', 'machine-play', 'machine-pause', 'machine-prev', 'machine-step', 'machine-speed-group', 'machine-stage', 'machine-track',
+    'method', 'method-counts', 'method-compare-body', 'cta', 'cta-stage'
+  ]) {
+    assert.ok(html.includes(`id="${id}"`), `Missing id="${id}" in index.html`);
+  }
+  assert.match(html, /id="audio-toggle"[^>]*aria-pressed="false"/);
+  assert.match(html, /href="lab\.html"\s+data-transition/);
+  assert.match(html, /src="vendor\/three\.min\.js"/);
+  assert.match(html, /src="src\/landing\/scene3d\.js"/);
+  assert.match(html, /src="src\/landing\/fallback2d\.js"/);
+  assert.match(html, /src="src\/landing\/audio\.js"/);
 });
 
 test('Initial UI starts clean without pre-filled dummy sample data', () => {
@@ -244,7 +267,7 @@ test('Web UI supports verify, compute, repair, caught/unnoticed toggle, and sche
   schemeTabs[1].click(); // GS1 Barcode
   input.value = '978-0-13-110362-7';
   validatorForm.dispatchEvent({ type: 'submit' });
-  assert.match(banner.textContent, /Valid EAN-13/);
+  assert.match(banner.textContent, /Valid — EAN-13/);
   assert.equal(traceBody.children.length, 13);
   assert.equal(simResults.classList.contains('hidden'), false);
   assert.ok(reportList.children.length > 0);
@@ -274,13 +297,20 @@ test('Web UI supports verify, compute, repair, caught/unnoticed toggle, and sche
   assert.equal(verifyModeBtn.classList.contains('active'), true);
   assert.match(banner.textContent, /Valid/);
 
-  // Test invalid number and one-click repair
+  // Test invalid number and one-click repair via #use-valid-check-btn
   input.value = '79927398714';
   validatorForm.dispatchEvent({ type: 'submit' });
-  assert.match(banner.textContent, /Invalid check digit/);
-  const repairBtn = banner.children.find((c) => c.tagName === 'BUTTON');
-  assert.ok(repairBtn);
+  assert.match(banner.textContent, /Mismatch/);
+  const repairBtn = banner.children.find((c) => c.id === 'use-valid-check-btn');
+  assert.ok(repairBtn, 'Expected #use-valid-check-btn on mismatch');
   repairBtn.click();
   assert.equal(input.value, '79927398713');
+  assert.match(banner.textContent, /Valid/);
+
+  // Test Inspect in verifier loads mutated number into #number-input and re-verifies
+  const inspectBtn = reportList.children[0].children.find((c) => c.tagName === 'BUTTON');
+  assert.ok(inspectBtn);
+  inspectBtn.click();
+  assert.equal(verifyModeBtn.classList.contains('active'), true);
   assert.match(banner.textContent, /Valid/);
 });

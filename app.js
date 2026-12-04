@@ -24,6 +24,7 @@
   const traceWrapEl = $('trace-wrap');
   const traceFormulaEl = $('trace-formula');
   const traceBodyEl = $('trace-body');
+  const labStageEl = $('lab-particle-stage');
   const categoryTogglesEl = $('category-toggles');
   const simNoticeEl = $('sim-notice');
   const simResultsEl = $('sim-results');
@@ -70,6 +71,9 @@
     const active = schemes.getScheme(state.schemeId);
     schemeSummaryEl.textContent = active.summary + ' Accepted characters: ' + active.allowedChars + '.';
     inputEl.placeholder = state.mode === 'verify' ? active.verifyPlaceholder : active.computePlaceholder;
+    if (labStageCtrl && typeof labStageCtrl.setMode === 'function') {
+      labStageCtrl.setMode(state.schemeId);
+    }
   }
 
   function renderToggles() {
@@ -151,6 +155,15 @@
         el('td', 'mono', s.contribution),
         el('td', 'mono', s.runningTotal)
       );
+      if (typeof tr.addEventListener === 'function') {
+        const highlightRow = () => {
+          if (labStageCtrl && typeof labStageCtrl.setHighlight === 'function') {
+            labStageCtrl.setHighlight(s.index, 'caught');
+          }
+        };
+        tr.addEventListener('mouseenter', highlightRow);
+        tr.addEventListener('click', highlightRow);
+      }
       traceBodyEl.appendChild(tr);
     }
     traceWrapEl.classList.remove('hidden');
@@ -185,20 +198,23 @@
       renderTrace(res.steps, res.total, res.remainder);
 
       if (res.valid) {
-        showBanner('valid', 'Valid ' + res.variant + ' (' + res.normalized + ')',
+        showBanner('valid', '■ Valid — ' + res.variant + ' (' + res.normalized + ')',
           'Check digit "' + res.actualCheckDigit + '" matches expected "' + res.expectedCheckDigit + '".');
+        if (labStageCtrl) labStageCtrl.setHighlight(res.steps.length - 1, 'caught');
         state.lastValid = res.normalized;
         runSimulation(res.normalized);
       } else {
         const fixed = res.payload + res.expectedCheckDigit;
         const fixBtn = el('button', 'btn btn-ghost btn-sm', 'Use valid check digit (' + res.expectedCheckDigit + ')');
+        fixBtn.id = 'use-valid-check-btn';
         fixBtn.type = 'button';
         fixBtn.addEventListener('click', () => {
           inputEl.value = fixed;
           handleSubmit();
         });
-        showBanner('alert', 'Invalid check digit for ' + res.variant,
-          'Got "' + res.actualCheckDigit + '", expected "' + res.expectedCheckDigit + '" (valid number: ' + fixed + ').', fixBtn);
+        if (labStageCtrl) labStageCtrl.setHighlight(res.steps.length - 1, 'slipped');
+        showBanner('alert', '□ Mismatch — expected ' + res.expectedCheckDigit + ', got ' + res.actualCheckDigit,
+          res.variant + ' (' + res.normalized + ') failed check-digit validation (repaired: ' + fixed + '; changing the check digit does not verify the payload itself).', fixBtn);
         resetOutput('Current number has a check-digit mismatch. Click "Use valid check digit" above to simulate typing mistakes.', true);
       }
       return;
@@ -240,6 +256,9 @@
     state.reportFilter = 'all';
     simNoticeEl.classList.add('hidden');
     simResultsEl.classList.remove('hidden');
+    if (labStageCtrl && typeof labStageCtrl.setHighlight === 'function') {
+      labStageCtrl.setHighlight(0, sim.totalSlipped > 0 ? 'slipped' : 'caught');
+    }
     renderSimulation(sim);
   }
 
@@ -329,7 +348,11 @@
           ? el('span', isSlipped ? 'diff-hit' : 'diff-hit-caught', item.mutated[i])
           : document.createTextNode(item.mutated[i]));
       }
-      top.append(code, el('span', 'cat-badge', item.categoryLabel), el('span', 'report-desc', item.description));
+      top.append(
+        code,
+        el('span', 'cat-badge', (isSlipped ? '□ Slipped' : '■ Caught') + ' · ' + item.categoryLabel),
+        el('span', 'report-desc', item.description)
+      );
 
       const reason = isSlipped
         ? item.reason
@@ -338,7 +361,7 @@
             : 'Rejected by check digit (remainder ' + item.remainder + ' != 0).');
       left.append(top, el('p', 'report-reason', reason));
 
-      const inspectBtn = el('button', 'btn btn-ghost btn-sm', 'Inspect in Verifier');
+      const inspectBtn = el('button', 'btn btn-ghost btn-sm', 'Inspect in verifier');
       inspectBtn.type = 'button';
       inspectBtn.addEventListener('click', () => {
         inputEl.value = item.mutated;
@@ -371,6 +394,26 @@
     else handleSubmit();
   });
 
+  let labStageCtrl = null;
+
+  function initLabStage() {
+    if (!labStageEl) return;
+    const reduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const isNarrow = window.innerWidth <= 768;
+    if (!isNarrow && window.LabScene3D && window.THREE) {
+      const s3d = window.LabScene3D.createShared3D({ reducedMotion: reduced });
+      if (s3d) {
+        labStageCtrl = s3d.initAmbientField('lab', labStageEl, { mode: state.schemeId, count: 640 });
+        s3d.ensureLoop();
+        return;
+      }
+    }
+    if (window.LabFallback2D) {
+      labStageCtrl = window.LabFallback2D.createFallback2D().mountAmbientField(labStageEl, state.schemeId);
+    }
+  }
+
+  initLabStage();
   renderToggles();
   renderSchemes();
 })();
