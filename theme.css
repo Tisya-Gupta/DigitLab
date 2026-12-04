@@ -1,0 +1,250 @@
+:root {
+  --bg-deep: #04141a;
+  --bg-mid: #071920;
+  --bg-surface: #0a1e26;
+  --bg-elevated: #0d252f;
+  --border: rgba(190, 224, 234, 0.14);
+  --border-strong: rgba(190, 224, 234, 0.28);
+  --ink: #e6f1f4;
+  --muted: #8eaab4;
+  --dim: #5d7a85;
+  --caught: #38bdf8;
+  --caught-bg: rgba(56, 189, 248, 0.10);
+  --caught-border: rgba(56, 189, 248, 0.36);
+  --slipped: #f59e0b;
+  --slipped-bg: rgba(245, 158, 11, 0.10);
+  --slipped-border: rgba(245, 158, 11, 0.38);
+  --sans: "Space Grotesk", "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--bg-deep);
+  color: var(--ink);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-deep);
+  background-image: radial-gradient(ellipse 80% 60% at 50% 0%, #0a1e26 0%, #04141a 75%);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  opacity: 1;
+  transition: opacity 0.22s ease;
+}
+
+body.is-leaving {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  body {
+    transition: none;
+  }
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--caught);
+  outline-offset: 2px;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sticky top navigation shared across index.html and lab.html */
+.top-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(4, 20, 26, 0.94);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.brand-tick {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--caught);
+  background: var(--caught-bg);
+  display: inline-block;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  overflow-x: auto;
+}
+
+.nav-link {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  padding: 4px 0;
+  border-bottom: 1px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--ink);
+}
+
+.nav-link.active {
+  border-bottom-color: var(--caught);
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-btn {
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  padding: 6px 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.nav-btn:hover {
+  border-color: var(--caught);
+  background: var(--caught-bg);
+}
+
+.nav-btn-primary {
+  border-color: var(--caught-border);
+  background: var(--caught-bg);
+  color: var(--caught);
+}
+
+.nav-btn-primary:hover {
+  background: rgba(56, 189, 248, 0.18);
+}
+
+.scroll-progress {
+  height: 1px;
+  width: 100%;
+  background: transparent;
+  position: relative;
+}
+
+.scroll-progress-fill {
+  height: 1px;
+  width: 0%;
+  background: var(--caught);
+  transform-origin: left center;
+}
+
+/* Shared button primitives */
+.btn {
+  border: 1px solid var(--border-strong);
+  border-radius: 2px;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 9px 15px;
+  cursor: pointer;
+  white-space: nowrap;
+  background: var(--bg-surface);
+  color: var(--ink);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.btn:hover {
+  border-color: var(--ink);
+}
+
+.btn-primary {
+  border-color: var(--caught-border);
+  background: var(--caught-bg);
+  color: var(--caught);
+}
+
+.btn-primary:hover {
+  border-color: var(--caught);
+  background: rgba(56, 189, 248, 0.18);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.btn-ghost:hover {
+  border-color: var(--caught-border);
+  background: var(--bg-elevated);
+}
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 12px;
+  font-family: var(--mono);
+}
+
+.fig-caption {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--dim);
+  letter-spacing: 0.03em;
+}
+
+@media (max-width: 760px) {
+  .nav-links {
+    display: none;
+  }
+}

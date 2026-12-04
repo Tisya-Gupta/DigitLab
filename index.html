@@ -3,141 +3,303 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Barcode &amp; Card Number Validator Lab</title>
-  <link rel="stylesheet" href="styles.css">
+  <title>Check-Digit Lab — What Does a Check Digit Miss?</title>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="landing.css">
 </head>
 <body>
-  <div class="page">
-    <header class="site-header">
-      <div class="header-top">
-        <span class="kicker">Check-Digit Workbench</span>
-        <span class="meta-note">Luhn &middot; GS1 &middot; ISBN-10 &middot; Verhoeff</span>
+  <!-- 0. Real-work Preloader -->
+  <div class="preloader" id="preloader" role="status" aria-live="polite">
+    <div class="preloader-box">
+      <div class="preloader-top">
+        <span class="preloader-label">Calibrating the lab</span>
+        <span class="preloader-pct" id="preloader-pct">0%</span>
       </div>
-      <h1>Barcode and Card Number Validator Lab</h1>
-      <p class="subtitle">
-        Verify or compute check digits on real barcodes, bank cards, and IDs, then simulate typing errors to inspect which mistakes are caught and which go unnoticed.
-      </p>
-    </header>
-
-    <main class="stack">
-      <!-- Section 1: Check-Digit Calculator & Verifier -->
-      <section class="panel" aria-labelledby="validator-heading">
-        <div class="panel-head">
-          <div>
-            <h2 id="validator-heading">1. Check-Digit Calculator &amp; Verifier</h2>
-            <p class="panel-desc" id="scheme-summary"></p>
-          </div>
-          <div class="segmented" role="tablist" aria-label="Mode">
-            <button type="button" class="seg-btn active" data-mode="verify" role="tab" aria-selected="true">Verify Number</button>
-            <button type="button" class="seg-btn" data-mode="compute" role="tab" aria-selected="false">Compute Check Digit</button>
-          </div>
-        </div>
-
-        <div class="scheme-tabs" id="scheme-tabs" role="tablist" aria-label="Check-digit scheme"></div>
-
-        <form id="validator-form" class="input-row" novalidate>
-          <div class="field-wrap">
-            <label for="number-input" id="input-label">Full number (including final check digit)</label>
-            <input
-              id="number-input"
-              type="text"
-              autocomplete="off"
-              spellcheck="false"
-              inputmode="text"
-              placeholder="Enter card number, 15-digit IMEI, or numeric ID"
-            >
-          </div>
-          <div class="btn-group">
-            <button type="submit" class="btn btn-primary" id="submit-btn">Verify</button>
-            <button type="button" class="btn btn-ghost" id="clear-btn">Clear</button>
-          </div>
-        </form>
-
-        <div id="result-banner" class="banner hidden" role="status" aria-live="polite"></div>
-
-        <div id="trace-wrap" class="trace-wrap hidden">
-          <div class="trace-head">
-            <h3>Step-by-Step Calculation</h3>
-            <span class="trace-formula" id="trace-formula"></span>
-          </div>
-          <div class="trace-scroll">
-            <table class="trace-table" id="trace-table">
-              <thead>
-                <tr>
-                  <th>Pos</th>
-                  <th>Digit</th>
-                  <th>Rule</th>
-                  <th>Contribution</th>
-                  <th>Running State</th>
-                </tr>
-              </thead>
-              <tbody id="trace-body"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- Section 2: Typing-Error Simulator & Detection Report -->
-      <section class="panel" aria-labelledby="simulator-heading">
-        <div class="panel-head">
-          <div>
-            <h2 id="simulator-heading">2. Typing-Error Simulator &amp; Detection Report</h2>
-            <p class="panel-desc">
-              Systematically mutates the validated number above to report caught vs. unnoticed mistakes.
-            </p>
-          </div>
-          <button type="button" class="btn btn-primary" id="run-sim-btn">Run Error Simulation</button>
-        </div>
-
-        <fieldset class="error-filters">
-          <legend>Error classes to simulate</legend>
-          <div class="filter-grid" id="category-toggles"></div>
-        </fieldset>
-
-        <div id="sim-notice" class="banner banner-muted">
-          Verify or compute a valid number above to run the typing-error simulation.
-        </div>
-
-        <div id="sim-results" class="hidden">
-          <div class="kpi-row" id="sim-kpis"></div>
-
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Error Category</th>
-                  <th class="num">Tested</th>
-                  <th class="num">Caught</th>
-                  <th class="num">Unnoticed</th>
-                  <th class="num">Catch Rate</th>
-                  <th>Detection</th>
-                </tr>
-              </thead>
-              <tbody id="sim-breakdown-body"></tbody>
-            </table>
-          </div>
-
-          <div class="report-block">
-            <div class="report-head">
-              <div class="segmented" role="tablist" aria-label="Report view">
-                <button type="button" class="seg-btn active" id="view-slipped-btn" data-view="slipped" role="tab" aria-selected="true">Unnoticed (Slipped)</button>
-                <button type="button" class="seg-btn" id="view-caught-btn" data-view="caught" role="tab" aria-selected="false">Caught Mistakes</button>
-              </div>
-              <div class="filter-pills" id="report-filter-pills"></div>
-            </div>
-            <div id="report-list" class="report-list"></div>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <span>All validation and error simulation runs locally. CLI available via <code>node src/cli.js</code>.</span>
-    </footer>
+      <div class="preloader-bar" aria-hidden="true">
+        <div class="preloader-bar-fill" id="preloader-bar-fill"></div>
+      </div>
+      <p class="preloader-status" id="preloader-status">Initializing modules...</p>
+    </div>
   </div>
 
+  <!-- Sticky Navigation + 1px Scroll Progress -->
+  <header class="top-nav" id="top-nav">
+    <div class="nav-inner">
+      <a class="brand-link" href="#hero">
+        <span class="brand-tick" aria-hidden="true"></span>
+        Check-Digit Lab
+      </a>
+      <nav class="nav-links" aria-label="Sections">
+        <a class="nav-link active" href="#hero">Overview</a>
+        <a class="nav-link" href="#blind-spots">Blind spots</a>
+        <a class="nav-link" href="#counters">Rates</a>
+        <a class="nav-link" href="#four-schemes">Four schemes</a>
+        <a class="nav-link" href="#method">Method</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="nav-btn" id="audio-toggle" aria-pressed="false">Audio: OFF</button>
+        <a class="nav-btn nav-btn-primary" href="lab.html" data-transition>Open lab</a>
+      </div>
+    </div>
+    <div class="scroll-progress" aria-hidden="true">
+      <div class="scroll-progress-fill" id="scroll-progress-fill"></div>
+    </div>
+  </header>
+
+  <main class="landing-main">
+    <!-- 1. Hero -->
+    <section class="band hero-band" id="hero" aria-labelledby="hero-heading">
+      <div>
+        <span class="band-kicker">Check-Digit Lab &middot; Error Detection Study</span>
+        <h1 class="hero-title" id="hero-heading">What does a check digit miss?</h1>
+        <p class="hero-lead">
+          Barcodes, payment cards, book ISBNs, and national IDs end with a single digit computed from the rest. It blocks most typing mistakes before a database lookup, yet specific digit swaps pass unchanged.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#blind-spots">Inspect blind spots</a>
+          <a class="btn btn-ghost" href="lab.html" data-transition>Open the lab</a>
+        </div>
+        <div class="hero-legend">
+          <span class="legend-item"><span class="dot dot-cyan"></span> Mistake caught (rejected)</span>
+          <span class="legend-item"><span class="dot dot-amber"></span> Mistake slipped through (accepted)</span>
+        </div>
+      </div>
+
+      <figure class="stage-frame" aria-label="3D lattice of sampled 13-digit numbers">
+        <div class="stage-canvas-wrap" id="hero-stage" role="img" aria-label="Point lattice showing valid check-digit numbers in cyan within a sampled number space"></div>
+        <figcaption class="stage-meta">
+          <span>Fig. 1 — Illustrative sample of the number space.</span>
+          <span class="mono" id="hero-renderer-mode">WebGL</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- 2. Blind spots (Pinned Scroll Scene) -->
+    <section class="band" id="blind-spots" aria-labelledby="blind-spots-heading">
+      <div class="band-head">
+        <div>
+          <span class="band-kicker">01 &middot; Blind Spots</span>
+          <h2 class="band-title" id="blind-spots-heading">Four mistake classes against a 13-digit barcode</h2>
+          <p class="band-copy">
+            Scroll through four real typing mutations on GS1 EAN-13 specimen <code>9780131103627</code>. Each mutation is verified live by <code>ValidatorSchemes.verify()</code>.
+          </p>
+        </div>
+        <span class="fig-caption">Fig. 2 — Pinned 13-block verification gate</span>
+      </div>
+
+      <div class="blind-scroll-track" id="blind-scroll-track">
+        <div class="blind-sticky">
+          <div class="blind-step-bar" id="blind-step-bar" role="tablist" aria-label="Mistake class steps"></div>
+
+          <div class="blind-canvas-wrap" id="blind-spots-stage" role="img" aria-label="13 floating digit blocks passing through a verification gate"></div>
+
+          <div class="blind-readout" aria-live="polite">
+            <div class="readout-cell">
+              <div class="readout-label">Mutated digits</div>
+              <div class="readout-val" id="blind-digits">—</div>
+            </div>
+            <div class="readout-cell">
+              <div class="readout-label">Weighted total</div>
+              <div class="readout-val" id="blind-total">—</div>
+            </div>
+            <div class="readout-cell">
+              <div class="readout-label">Remainder</div>
+              <div class="readout-val" id="blind-remainder">—</div>
+            </div>
+            <div class="readout-cell">
+              <div class="readout-label">Gate verdict</div>
+              <div class="readout-val" id="blind-verdict">—</div>
+            </div>
+          </div>
+
+          <div class="readout-foot">
+            <span id="blind-explanation">—</span>
+            <span class="fig-caption" id="blind-mutation-desc">—</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Runtime Counters -->
+    <section class="band" id="counters" aria-labelledby="counters-heading">
+      <div class="band-head">
+        <div>
+          <span class="band-kicker">02 &middot; Measured Catch Rates</span>
+          <h2 class="band-title" id="counters-heading">Computed at runtime on reference specimens</h2>
+          <p class="band-copy">
+            Every rate below is measured by running <code>ValidatorSimulator.simulateErrors()</code> in your browser before the page opens.
+          </p>
+        </div>
+        <span class="fig-caption">Fig. 3 — Empirical catch rates by mistake class</span>
+      </div>
+
+      <div class="counters-grid" id="counters-grid">
+        <article class="counter-card">
+          <div class="counter-label">Single-digit substitution</div>
+          <div class="counter-value" id="cnt-single">0.0%</div>
+          <div class="counter-axis" aria-hidden="true">
+            <div class="counter-axis-fill" id="bar-single"></div>
+          </div>
+          <div class="counter-ticks" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+          <p class="counter-specimen" id="spec-single">—</p>
+        </article>
+
+        <article class="counter-card">
+          <div class="counter-label">GS1 adjacent swap</div>
+          <div class="counter-value is-amber" id="cnt-gs1-adj">0.0%</div>
+          <div class="counter-axis" aria-hidden="true">
+            <div class="counter-axis-fill is-amber" id="bar-gs1-adj"></div>
+          </div>
+          <div class="counter-ticks" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+          <p class="counter-specimen" id="spec-gs1-adj">—</p>
+        </article>
+
+        <article class="counter-card">
+          <div class="counter-label">Verhoeff adjacent swap</div>
+          <div class="counter-value" id="cnt-verhoeff-adj">0.0%</div>
+          <div class="counter-axis" aria-hidden="true">
+            <div class="counter-axis-fill" id="bar-verhoeff-adj"></div>
+          </div>
+          <div class="counter-ticks" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+          <p class="counter-specimen" id="spec-verhoeff-adj">—</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. Four Schemes ("Inside the Machine") -->
+    <section class="band" id="four-schemes" aria-labelledby="four-schemes-heading">
+      <div class="band-head">
+        <div>
+          <span class="band-kicker">03 &middot; Four Schemes</span>
+          <h2 class="band-title" id="four-schemes-heading">Inside the check-digit machines</h2>
+          <p class="band-copy">
+            Step through the live calculation trace returned by <code>ValidatorSchemes.verify()</code> for each standard.
+          </p>
+        </div>
+        <span class="fig-caption">Fig. 4 — Digit-by-digit pipeline</span>
+      </div>
+
+      <div class="machine-shell" id="machine-shell">
+        <div class="machine-tabs" id="machine-tabs" role="tablist" aria-label="Scheme stations"></div>
+
+        <div class="machine-controls">
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary btn-sm" id="machine-play">Play</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="machine-pause">Pause</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="machine-step">Step</button>
+          </div>
+          <div class="machine-speed" role="group" aria-label="Playback speed">
+            <span class="fig-caption">Speed</span>
+            <button type="button" class="pill-speed" data-speed="0.5">0.5&times;</button>
+            <button type="button" class="pill-speed active" data-speed="1">1&times;</button>
+            <button type="button" class="pill-speed" data-speed="2">2&times;</button>
+          </div>
+          <div class="fig-caption" id="machine-specimen-label">—</div>
+        </div>
+
+        <div class="machine-track" id="machine-track" aria-live="polite"></div>
+
+        <div class="machine-pipeline" id="machine-pipeline">
+          <div class="pipe-node">
+            <div class="readout-label">Active digit</div>
+            <div class="pipe-val" id="pipe-digit">—</div>
+          </div>
+          <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+          <div class="pipe-node">
+            <div class="readout-label" id="pipe-gate-label">Weight gate</div>
+            <div class="pipe-val is-caught" id="pipe-gate">—</div>
+          </div>
+          <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+          <div class="pipe-node">
+            <div class="readout-label" id="pipe-contrib-label">Contribution</div>
+            <div class="pipe-val" id="pipe-contrib">—</div>
+          </div>
+          <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+          <div class="pipe-node">
+            <div class="readout-label" id="pipe-total-label">Running total</div>
+            <div class="pipe-val" id="pipe-total">—</div>
+          </div>
+          <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+          <div class="pipe-node">
+            <div class="readout-label">Mod gate</div>
+            <div class="pipe-val is-caught" id="pipe-mod">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Method & Comparison -->
+    <section class="band" id="method" aria-labelledby="method-heading">
+      <div class="band-head">
+        <div>
+          <span class="band-kicker">04 &middot; Method</span>
+          <h2 class="band-title" id="method-heading">Exhaustive mutation testing</h2>
+          <p class="band-copy">
+            Instead of random sampling, the simulator enumerates every possible mistake in each class and verifies each one against the real check-digit function.
+          </p>
+        </div>
+        <span class="fig-caption" id="method-fig-caption">Fig. 5 — Exhaustive mutation coverage</span>
+      </div>
+
+      <div class="method-grid">
+        <div class="method-card">
+          <div class="method-card-head">
+            <span>Exhaustive counts per class</span>
+            <span class="fig-caption" id="method-specimen">—</span>
+          </div>
+          <div id="method-counts" class="method-counts"></div>
+        </div>
+
+        <div class="method-card">
+          <div class="method-card-head">
+            <span>Table 1. Four-scheme comparison on identical 9-digit payload</span>
+            <span class="fig-caption" id="method-payload">—</span>
+          </div>
+          <div class="table-wrap">
+            <table class="method-table">
+              <thead>
+                <tr>
+                  <th>Scheme</th>
+                  <th>Code</th>
+                  <th class="num">Single</th>
+                  <th class="num">Adjacent</th>
+                  <th class="num">Jump</th>
+                  <th class="num">Overall</th>
+                </tr>
+              </thead>
+              <tbody id="method-compare-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. CTA -->
+    <section class="band" id="cta" aria-labelledby="cta-heading">
+      <div class="band-head">
+        <div>
+          <span class="band-kicker">Interactive Workbench</span>
+          <h2 class="band-title" id="cta-heading">Test your own barcode, card number, or ID</h2>
+          <p class="band-copy">Run step-by-step verification, compute check digits, and inspect every mutation that slips through.</p>
+        </div>
+        <a class="btn btn-primary" href="lab.html" data-transition>Open the lab</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <span>Check-Digit Lab &middot; Pure client-side verification &amp; exhaustive simulation</span>
+    <span><a href="lab.html" data-transition>Workbench</a> &middot; CLI: <code>node src/cli.js</code></span>
+  </footer>
+
+  <script src="vendor/three.min.js"></script>
   <script src="src/schemes.js"></script>
   <script src="src/simulator.js"></script>
-  <script src="app.js"></script>
+  <script src="src/landing/specimens.js"></script>
+  <script src="src/landing/scene3d.js"></script>
+  <script src="src/landing/fallback2d.js"></script>
+  <script src="src/landing/audio.js"></script>
+  <script src="src/transition.js"></script>
+  <script src="src/landing/landing.js"></script>
 </body>
 </html>
