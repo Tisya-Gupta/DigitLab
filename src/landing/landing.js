@@ -435,6 +435,20 @@
     }
   }
 
+  // Active nav anchor via IntersectionObserver (avoids layout reads on scroll)
+  if (typeof IntersectionObserver !== 'undefined' && sections.length > 0) {
+    const navIo = new IntersectionObserver(function (entries) {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const id = entry.target.id;
+        for (const link of navLinks) {
+          link.classList.toggle('active', link.getAttribute('href').slice(1) === id);
+        }
+      }
+    }, { rootMargin: '-35% 0px -55% 0px', threshold: 0.01 });
+    sections.forEach((sec) => navIo.observe(sec));
+  }
+
   let scrollQueued = false;
   function updateScroll() {
     scrollQueued = false;
@@ -443,15 +457,6 @@
     const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
     if (progressFillEl) {
       progressFillEl.style.width = (ratio * 100).toFixed(2) + '%';
-    }
-
-    let currentId = sections[0] ? sections[0].id : '';
-    const offset = window.scrollY + 110;
-    for (const sec of sections) {
-      if (sec.offsetTop <= offset) currentId = sec.id;
-    }
-    for (const link of navLinks) {
-      link.classList.toggle('active', link.getAttribute('href').slice(1) === currentId);
     }
 
     if (blindTrackEl && blindSteps.length === 4 && window.innerWidth >= 860 && !reducedMotion) {
