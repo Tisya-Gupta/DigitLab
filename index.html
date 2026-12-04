@@ -24,29 +24,41 @@
     </div>
   </div>
 
-  <!-- Sticky Navigation + 1px Scroll Progress -->
+  <!-- Fixed chrome: 1px inset frame, top mark + anchors, progress line, audio dock -->
+  <div class="site-frame" aria-hidden="true"></div>
+
   <header class="top-nav" id="top-nav">
+    <div class="scroll-progress" aria-hidden="true">
+      <div class="scroll-progress-fill" id="scroll-progress-fill"></div>
+    </div>
     <div class="nav-inner">
       <a class="brand-link" href="#hero">
         <span class="brand-tick" aria-hidden="true"></span>
         Check-Digit Lab
       </a>
-      <nav class="nav-links" aria-label="Sections">
-        <a class="nav-link active" href="#hero">Overview</a>
-        <a class="nav-link" href="#blind-spots">Blind spots</a>
-        <a class="nav-link" href="#counters">Rates</a>
-        <a class="nav-link" href="#four-schemes">Four schemes</a>
-        <a class="nav-link" href="#method">Method</a>
-      </nav>
-      <div class="nav-actions">
-        <button type="button" class="nav-btn" id="audio-toggle" aria-pressed="false">Audio: OFF</button>
-        <a class="nav-btn nav-btn-primary" href="lab.html" data-transition>Open lab</a>
+      <div class="nav-right">
+        <nav class="nav-links" id="nav-links" aria-label="Sections">
+          <a class="nav-link active" href="#hero">Overview</a>
+          <a class="nav-link" href="#blind-spots">Blind spots</a>
+          <a class="nav-link" href="#counters">Rates</a>
+          <a class="nav-link" href="#four-schemes">Four schemes</a>
+          <a class="nav-link" href="#method">Method</a>
+        </nav>
+        <div class="nav-actions">
+          <button type="button" class="nav-btn nav-menu-btn" id="nav-menu-btn" aria-expanded="false" aria-controls="nav-links">Menu</button>
+          <a class="nav-btn nav-btn-primary" href="lab.html" data-transition>Open lab <span class="arrow" aria-hidden="true">&#8599;</span></a>
+        </div>
       </div>
     </div>
-    <div class="scroll-progress" aria-hidden="true">
-      <div class="scroll-progress-fill" id="scroll-progress-fill"></div>
-    </div>
   </header>
+
+  <div class="audio-dock">
+    <button type="button" class="audio-toggle" id="audio-toggle" aria-pressed="false" aria-describedby="audio-hint">
+      <span class="audio-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="audio-label" id="audio-label">Audio: OFF</span>
+    </button>
+    <span class="audio-hint" id="audio-hint">Better with headphones</span>
+  </div>
 
   <main class="landing-main" id="main-content">
     <!-- 1. Hero -->
@@ -306,6 +318,7 @@
   <script src="src/landing/fallback2d.js"></script>
   <script src="src/landing/audio.js"></script>
   <script src="src/transition.js"></script>
+  <script src="src/chrome.js"></script>
   <script src="src/landing/landing.js"></script>
 </body>
 </html>

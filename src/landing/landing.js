@@ -545,7 +545,7 @@
     const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
     const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
     if (progressFillEl) {
-      progressFillEl.style.width = (ratio * 100).toFixed(2) + '%';
+      progressFillEl.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
     }
     if (heroSceneCtrl && typeof heroSceneCtrl.setScrollMorph === 'function') {
       heroSceneCtrl.setScrollMorph(ratio);
@@ -583,7 +583,8 @@
       const nextOn = audioToggleEl.getAttribute('aria-pressed') !== 'true';
       if (audio) audio.setEnabled(nextOn);
       audioToggleEl.setAttribute('aria-pressed', nextOn ? 'true' : 'false');
-      audioToggleEl.textContent = nextOn ? 'Audio: ON' : 'Audio: OFF';
+      const labelEl = $('audio-label');
+      if (labelEl) labelEl.textContent = nextOn ? 'Audio: ON' : 'Audio: OFF';
     });
   }
 

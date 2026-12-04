@@ -10,21 +10,26 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
-  <header class="top-nav">
+  <div class="site-frame" aria-hidden="true"></div>
+
+  <header class="top-nav" id="lab-nav">
     <div class="nav-inner">
       <a class="brand-link" href="index.html" data-transition>
         <span class="brand-tick" aria-hidden="true"></span>
         Check-Digit Lab
       </a>
-      <nav class="nav-links" aria-label="Primary">
-        <a class="nav-link" href="index.html#hero" data-transition>Overview</a>
-        <a class="nav-link" href="index.html#blind-spots" data-transition>Blind spots</a>
-        <a class="nav-link" href="index.html#four-schemes" data-transition>Four schemes</a>
-        <a class="nav-link" href="index.html#method" data-transition>Method</a>
-        <a class="nav-link active" href="lab.html" aria-current="page">Workbench</a>
-      </nav>
-      <div class="nav-actions">
-        <a class="nav-btn" href="index.html" data-transition>Back to overview</a>
+      <div class="nav-right">
+        <nav class="nav-links" id="nav-links" aria-label="Primary">
+          <a class="nav-link" href="index.html#hero" data-transition>Overview</a>
+          <a class="nav-link" href="index.html#blind-spots" data-transition>Blind spots</a>
+          <a class="nav-link" href="index.html#counters" data-transition>Rates</a>
+          <a class="nav-link" href="index.html#four-schemes" data-transition>Four schemes</a>
+          <a class="nav-link" href="index.html#method" data-transition>Method</a>
+        </nav>
+        <div class="nav-actions">
+          <button type="button" class="nav-btn nav-menu-btn" id="nav-menu-btn" aria-expanded="false" aria-controls="nav-links">Menu</button>
+          <a class="nav-btn nav-btn-primary" href="lab.html" aria-current="page">Lab</a>
+        </div>
       </div>
     </div>
   </header>
@@ -167,6 +172,7 @@
   <script src="src/landing/scene3d.js"></script>
   <script src="src/landing/fallback2d.js"></script>
   <script src="src/transition.js"></script>
+  <script src="src/chrome.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

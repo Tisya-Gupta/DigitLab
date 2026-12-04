@@ -314,3 +314,51 @@ test('Web UI supports verify, compute, repair, caught/unnoticed toggle, and sche
   assert.equal(verifyModeBtn.classList.contains('active'), true);
   assert.match(banner.textContent, /Valid/);
 });
+
+// ---------------------------------------------------------------------------
+// Re-skin contract (feat/qs-reskin): framed chrome, fonts, and section IDs
+// ---------------------------------------------------------------------------
+const readPage = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8');
+const idsOf = (html) => new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+
+test('Framed chrome: inset frame, menu button, audio dock and self-hosted fonts on both pages', () => {
+  const index = readPage('index.html');
+  const lab = readPage('lab.html');
+  const indexIds = idsOf(index);
+  const labIds = idsOf(lab);
+
+  for (const id of ['top-nav', 'nav-links', 'nav-menu-btn', 'audio-toggle', 'audio-label', 'audio-hint', 'scroll-progress-fill']) {
+    assert.ok(indexIds.has(id), `Missing id="${id}" in index.html`);
+  }
+  for (const id of ['lab-nav', 'nav-links', 'nav-menu-btn']) {
+    assert.ok(labIds.has(id), `Missing id="${id}" in lab.html`);
+  }
+  for (const html of [index, lab]) {
+    assert.match(html, /class="site-frame"/);
+    assert.match(html, /id="nav-menu-btn"[^>]*aria-expanded="false"[^>]*aria-controls="nav-links"/);
+    assert.match(html, /src="src\/chrome\.js"/);
+  }
+  // Audio is opt-in and the hint is announced with the toggle
+  assert.match(index, /id="audio-toggle"[^>]*aria-pressed="false"[^>]*aria-describedby="audio-hint"/);
+  assert.match(index, /Better with headphones/);
+  // lab.html keeps the chrome but has no audio control
+  assert.ok(!labIds.has('audio-toggle'));
+
+  const theme = readPage('theme.css');
+  assert.match(theme, /vendor\/fonts\/hanken-grotesk-var\.woff2/);
+  assert.match(theme, /vendor\/fonts\/jetbrains-mono-var\.woff2/);
+  assert.ok(!/https?:\/\//.test(theme.replace(/\/\*[\s\S]*?\*\//g, '')), 'theme.css must not load remote assets');
+  for (const f of ['hanken-grotesk-var.woff2', 'jetbrains-mono-var.woff2']) {
+    assert.ok(fs.statSync(path.join(ROOT, 'vendor/fonts', f)).size > 1000, `font ${f} missing`);
+  }
+});
+
+test('No gold accent and no CDN script/style tags on either page', () => {
+  for (const name of ['index.html', 'lab.html', 'theme.css', 'landing.css', 'styles.css']) {
+    const src = readPage(name);
+    assert.ok(!/#(?:c9a227|d4af37|ffd700|e6c15a|cfa64a)/i.test(src), `${name} uses a gold accent`);
+    if (name.endsWith('.html')) {
+      assert.ok(!/<(?:script|link)[^>]+(?:src|href)="https?:/i.test(src), `${name} loads from a CDN`);
+    }
+  }
+});
