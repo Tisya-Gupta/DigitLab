@@ -517,3 +517,29 @@ test('Method, horizontal CTA and footer keep their contract and carry no hand-ty
     for (const m of slipped) assert.ok(!src.includes(m), `${name} hardcodes slipped number ${m}`);
   }
 });
+
+test('lab.html: same chrome, no pinning/smooth scroll, KPI ring gauges added without touching app.js', () => {
+  const lab = readPage('lab.html');
+  assert.match(lab, /<body class="page-lab">/);
+  assert.match(lab, /src="app\.js"><\/script>\s*<script src="src\/lab-rings\.js">/);
+  // a working tool: no landing motion/pinning scripts
+  assert.ok(!/src="src\/landing\/(motion|landing)\.js"/.test(lab), 'lab.html must not load landing motion');
+  assert.ok(!/pin-track|data-reveal/.test(lab));
+
+  const rings = readPage('src/lab-rings.js');
+  assert.match(rings, /getElementById\('sim-kpis'\)/);
+  assert.match(rings, /MutationObserver/);
+  // the tiles it decorates are the ones app.js renders
+  const app = readPage('app.js');
+  for (const label of ['Mistakes Tested', 'Caught by Check Digit', 'Went Unnoticed']) {
+    assert.ok(app.includes(label), `app.js no longer renders the "${label}" KPI`);
+  }
+  // full lab contract still present
+  const ids = idsOf(lab);
+  for (const id of ['scheme-tabs', 'scheme-summary', 'validator-form', 'number-input', 'input-label', 'submit-btn',
+    'clear-btn', 'result-banner', 'trace-wrap', 'trace-formula', 'trace-body', 'category-toggles', 'run-sim-btn',
+    'sim-notice', 'sim-results', 'sim-kpis', 'sim-breakdown-body', 'view-slipped-btn', 'view-caught-btn',
+    'report-filter-pills', 'report-list']) {
+    assert.ok(ids.has(id), `Missing id="${id}" in lab.html`);
+  }
+});

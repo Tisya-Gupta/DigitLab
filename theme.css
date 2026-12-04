@@ -231,7 +231,7 @@ code {
   /* solid margin outside the frame so content never shows past the hairline */
   box-shadow: 0 0 0 var(--frame) var(--bg-0);
   pointer-events: none;
-  z-index: 55;
+  z-index: 65;
 }
 
 /* ---------- Top nav (mark top-left, anchors top-right) ---------- */

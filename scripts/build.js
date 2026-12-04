@@ -24,6 +24,8 @@ const REQUIRED_PATHS = [
   'src/landing/landing.js',
   'vendor/three.min.js',
   'src/chrome.js',
+  'src/lab-rings.js',
+  'src/landing/motion.js',
   'vendor/fonts/hanken-grotesk-var.woff2',
   'vendor/fonts/jetbrains-mono-var.woff2',
   'vendor/fonts/OFL-HankenGrotesk.txt',
