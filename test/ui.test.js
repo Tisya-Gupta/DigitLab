@@ -416,3 +416,24 @@ test('Counters: ring gauges carry #bar-* ids, values start at 0.0% and are fille
   assert.match(js, /counters\.gs1AdjacentCatchRate/);
   assert.match(js, /stat-ring-rest/);
 });
+
+test('Four schemes at a glance: flying cards section precedes #four-schemes and is built from listSchemes()', () => {
+  const index = readPage('index.html');
+  const ids = idsOf(index);
+  for (const id of ['schemes-glance', 'glance-heading', 'glance-cards']) {
+    assert.ok(ids.has(id), `Missing id="${id}" in index.html`);
+  }
+  assert.ok(index.indexOf('id="schemes-glance"') < index.indexOf('id="four-schemes"'), 'glance section must sit before #four-schemes');
+  const js = readPage('src/landing/landing.js');
+  assert.match(js, /ValidatorSchemes\.listSchemes\(\)/);
+  assert.match(js, /scheme\.usedFor/);
+  assert.match(js, /formatModulus\(m\.modulus\)/);
+
+  // the data the cards read is real scheme metadata
+  const schemes = require(path.join(ROOT, 'src/schemes.js'));
+  const list = schemes.listSchemes();
+  assert.deepEqual(list.map((s) => s.id), ['luhn', 'gs1', 'isbn10', 'verhoeff']);
+  for (const s of list) {
+    assert.ok(s.usedFor && s.summary, `${s.id} lacks usedFor/summary`);
+  }
+});

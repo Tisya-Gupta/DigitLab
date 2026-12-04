@@ -371,6 +371,90 @@
     }
   }
 
+  // --- Section 3b: Four schemes at a glance (flying cards) ---
+  const glanceSectionEl = $('schemes-glance');
+  const glanceCardsEl = $('glance-cards');
+  let glanceCards = [];
+  // start offsets as fractions of the viewport (x, y) + rotation in degrees
+  const FLY_FROM = [
+    [-0.34, 0.42, -9],
+    [-0.12, 0.62, 6],
+    [0.12, 0.5, -5],
+    [0.32, 0.7, 8]
+  ];
+
+  function formatModulus(mod) {
+    return typeof mod === 'number' ? 'mod ' + mod : String(mod) + ' group';
+  }
+
+  function initGlance(machineList) {
+    if (!glanceCardsEl || !window.ValidatorSchemes) return;
+    const byId = new Map((machineList || []).map((m) => [m.id, m]));
+    glanceCardsEl.innerHTML = '';
+    window.ValidatorSchemes.listSchemes().forEach(function (scheme, i) {
+      const m = byId.get(scheme.id);
+      const card = document.createElement('article');
+      card.className = 'glance-card';
+      card.setAttribute('role', 'listitem');
+
+      const head = document.createElement('div');
+      head.className = 'glance-card-head';
+      const idx = document.createElement('span');
+      idx.className = 'label';
+      idx.textContent = String(i + 1).padStart(2, '0');
+      const mod = document.createElement('span');
+      mod.className = 'glance-mod';
+      mod.textContent = m ? formatModulus(m.modulus) : scheme.allowedChars;
+      head.append(idx, mod);
+
+      const name = document.createElement('h3');
+      name.className = 'glance-name';
+      name.textContent = scheme.name;
+
+      const used = document.createElement('p');
+      used.className = 'glance-used';
+      const usedLabel = document.createElement('span');
+      usedLabel.className = 'label';
+      usedLabel.textContent = 'Used for';
+      used.append(usedLabel, document.createTextNode(scheme.usedFor));
+
+      const rule = document.createElement('p');
+      rule.className = 'glance-rule';
+      rule.textContent = scheme.summary;
+
+      card.append(head, name, used, rule);
+      glanceCardsEl.appendChild(card);
+    });
+    glanceCards = Array.from(glanceCardsEl.children);
+    updateGlance();
+  }
+
+  function updateGlance() {
+    if (!glanceSectionEl || glanceCards.length === 0) return;
+    if (reducedMotion) {
+      glanceCards.forEach(function (c) { c.style.transform = ''; c.style.opacity = ''; });
+      return;
+    }
+    const vh = window.innerHeight;
+    const vw = window.innerWidth;
+    const narrow = vw <= 768;
+    const rect = glanceCardsEl.getBoundingClientRect();
+    if (rect.bottom < -vh || rect.top > vh * 2) return;
+    // 0 when the grid's top touches the viewport bottom, 1 when it reaches 35% from the top
+    const base = (vh - rect.top) / (vh * 0.65);
+    glanceCards.forEach(function (card, i) {
+      const local = Math.max(0, Math.min(1, (base - i * 0.1) / 0.75));
+      const e = 1 - Math.pow(1 - local, 3);
+      const from = FLY_FROM[i % FLY_FROM.length];
+      const k = 1 - e;
+      const tx = narrow ? 0 : from[0] * vw * k;
+      const ty = from[1] * vh * k * (narrow ? 0.4 : 1);
+      const rot = from[2] * k;
+      card.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) rotate(' + rot.toFixed(2) + 'deg)';
+      card.style.opacity = (0.15 + 0.85 * e).toFixed(3);
+    });
+  }
+
   // --- Section 4: Four Schemes "Inside the Machine" ---
   function renderMachineFrame() {
     const m = machines[activeMachineIdx];
@@ -658,6 +742,7 @@
           initVisualStages(lattice, blindSteps);
           applyBlindStep(0, 1);
           initCounters(counters);
+          initGlance(machineData);
           initMachines(machineData);
           initMethod(methodReport);
           if (motion) motion.observeReveals(document);
@@ -709,6 +794,7 @@
     if (heroSceneCtrl && typeof heroSceneCtrl.setScrollMorph === 'function') {
       heroSceneCtrl.setScrollMorph(ratio);
     }
+    updateGlance();
 
     if (blindTrackEl && blindSteps.length >= 4 && window.innerWidth >= 860 && !reducedMotion) {
       const rect = blindTrackEl.getBoundingClientRect();

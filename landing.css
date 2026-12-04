@@ -227,7 +227,7 @@
 
 .section {
   position: relative;
-  padding: clamp(96px, 12vw, 180px) var(--gutter);
+  padding: clamp(80px, 9vw, 150px) var(--gutter);
 }
 
 .section-inner {
@@ -238,7 +238,7 @@
 .band {
   max-width: var(--maxw);
   margin: 0 auto;
-  padding: clamp(96px, 12vw, 180px) var(--gutter);
+  padding: clamp(80px, 9vw, 150px) var(--gutter);
 }
 
 .band-head {
@@ -749,6 +749,78 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+
+/* ---------- E. Flying scheme cards ---------- */
+.glance {
+  overflow: hidden;
+}
+
+.glance-head {
+  max-width: 900px;
+  margin-bottom: clamp(48px, 6vw, 96px);
+}
+
+.glance-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.glance-card {
+  position: relative;
+  min-height: 340px;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  background: var(--tint);
+  border: 1px solid var(--hair);
+  will-change: transform, opacity;
+}
+
+.glance-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.glance-mod {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--text-1);
+  border: 1px solid var(--hair-strong);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.glance-name {
+  margin: auto 0 16px;
+  padding-top: 48px;
+  font-size: clamp(24px, 2vw, 32px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.glance-used {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--text-1);
+}
+
+.glance-used .label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.glance-rule {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-2);
 }
 
 /* Section 4: Four Schemes Machine */
