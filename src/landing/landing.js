@@ -281,7 +281,7 @@
     }
   }
 
-  // --- Section 3: Runtime Counters ---
+  // --- Section 3: Measured catch rates (ring gauges + count-up) ---
   function initCounters(counters) {
     if (!countersSectionEl || !counters) return;
     $('spec-single').textContent = counters.singleDigitSpecimen;
@@ -289,18 +289,55 @@
     $('spec-verhoeff-adj').textContent = counters.verhoeffAdjacentSpecimen;
 
     const targets = [
-      { valEl: $('cnt-single'), barEl: $('bar-single'), target: counters.singleDigitCatchRate },
-      { valEl: $('cnt-gs1-adj'), barEl: $('bar-gs1-adj'), target: counters.gs1AdjacentCatchRate },
-      { valEl: $('cnt-verhoeff-adj'), barEl: $('bar-verhoeff-adj'), target: counters.verhoeffAdjacentCatchRate }
-    ];
+      { key: 'single', target: counters.singleDigitCatchRate },
+      { key: 'gs1-adj', target: counters.gs1AdjacentCatchRate },
+      { key: 'verhoeff-adj', target: counters.verhoeffAdjacentCatchRate }
+    ].map(function (t) {
+      const ring = $('bar-' + t.key);
+      return Object.assign(t, {
+        valEl: $('cnt-' + t.key),
+        ringEl: ring,
+        restEl: ring ? ring.parentNode.querySelector('.stat-ring-rest') : null,
+        splitEl: document.querySelector('[data-split-for="' + t.key + '"]')
+      });
+    });
+
+    // Caught / slipped split line: colour is paired with a shape cue and a word
+    targets.forEach(function (t) {
+      if (!t.splitEl) return;
+      t.splitEl.innerHTML = '';
+      const parts = [['cue-caught', 'Caught ' + t.target.toFixed(1) + '%']];
+      const slippedShare = 100 - t.target;
+      if (slippedShare > 0.05) parts.push(['cue-slipped', 'Slipped ' + slippedShare.toFixed(1) + '%']);
+      parts.forEach(function (p) {
+        const span = document.createElement('span');
+        const cue = document.createElement('span');
+        cue.className = p[0];
+        cue.setAttribute('aria-hidden', 'true');
+        span.append(cue, document.createTextNode(p[1]));
+        t.splitEl.appendChild(span);
+      });
+    });
+
+    function paint(t, value) {
+      t.valEl.textContent = value.toFixed(1) + '%';
+      if (t.ringEl) t.ringEl.style.strokeDasharray = value.toFixed(2) + ' 100';
+    }
+
+    function finish(t) {
+      paint(t, t.target);
+      const rest = 100 - t.target;
+      if (t.restEl && rest > 0.05) {
+        t.restEl.style.strokeDasharray = rest.toFixed(2) + ' 100';
+        t.restEl.style.strokeDashoffset = (-t.target).toFixed(2);
+        t.restEl.classList.add('is-shown');
+      }
+    }
 
     let animated = false;
     function showFinal() {
       animated = true;
-      targets.forEach(function (t) {
-        t.valEl.textContent = t.target.toFixed(1) + '%';
-        t.barEl.style.width = t.target.toFixed(1) + '%';
-      });
+      targets.forEach(finish);
     }
 
     function animateIn() {
@@ -309,28 +346,26 @@
       if (reducedMotion) return showFinal();
 
       const start = performance.now();
-      const duration = 900;
+      const duration = 1400;
       function frame(now) {
         const u = Math.min(1, (now - start) / duration);
-        const eased = 1 - Math.pow(1 - u, 3);
-        targets.forEach(function (t) {
-          const cur = t.target * eased;
-          t.valEl.textContent = cur.toFixed(1) + '%';
-          t.barEl.style.width = cur.toFixed(1) + '%';
-        });
+        const eased = u === 1 ? 1 : 1 - Math.pow(2, -10 * u);
+        targets.forEach(function (t) { paint(t, t.target * eased); });
         if (u < 1) window.requestAnimationFrame(frame);
+        else targets.forEach(finish);
       }
       window.requestAnimationFrame(frame);
     }
 
-    if (typeof IntersectionObserver !== 'undefined') {
+    const grid = $('counters-grid') || countersSectionEl;
+    if (!reducedMotion && typeof IntersectionObserver !== 'undefined') {
       const io = new IntersectionObserver(function (entries) {
         if (entries[0] && entries[0].isIntersecting) {
           animateIn();
           io.disconnect();
         }
-      }, { threshold: 0.25 });
-      io.observe(countersSectionEl);
+      }, { threshold: 0.3 });
+      io.observe(grid);
     } else {
       showFinal();
     }

@@ -579,73 +579,176 @@
   color: var(--muted);
 }
 
-/* Section 3: Runtime Counters */
-.counters-grid {
+/* ---------- D. Measured catch rates ---------- */
+.counters {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.counters-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.counters-ambient canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.perf-head {
+  max-width: 980px;
+}
+
+.perf-notes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 3vw, 56px);
+  margin: clamp(48px, 6vw, 96px) 0;
+}
+
+.perf-note .label {
+  display: block;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--hair);
+  color: var(--text-1);
+}
+
+.perf-note p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 38ch;
+}
+
+.stat-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 
-.counter-card {
-  border: 1px solid var(--border);
-  background: var(--bg-surface);
-  padding: 20px;
-}
-
-.counter-label {
-  font-family: var(--mono);
-  font-size: 11.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-}
-
-.counter-value {
-  font-family: var(--mono);
-  font-size: clamp(32px, 4vw, 46px);
-  font-weight: 600;
-  color: var(--caught);
-  margin: 8px 0 12px;
-  line-height: 1;
-}
-
-.counter-value.is-amber {
-  color: var(--slipped);
-}
-
-.counter-axis {
-  height: 3px;
-  background: var(--bg-deep);
-  border: 1px solid var(--border);
-  overflow: hidden;
-}
-
-.counter-axis-fill {
-  height: 100%;
-  width: 0%;
-  background: var(--caught);
-}
-
-.counter-axis-fill.is-amber {
-  background: var(--slipped);
-}
-
-.counter-ticks {
+.stat-card {
+  background: var(--tint);
+  border: 1px solid var(--hair);
+  padding: clamp(24px, 2.4vw, 40px);
   display: flex;
-  justify-content: space-between;
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--dim);
-  margin-top: 5px;
+  flex-direction: column;
 }
 
-.counter-specimen {
-  margin: 12px 0 0;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
+.stat-ring {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  margin-bottom: clamp(32px, 4vw, 64px);
+}
+
+.stat-ring-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.stat-ring-track {
+  fill: none;
+  stroke: var(--hair);
+  stroke-width: 1px;
+}
+
+.stat-ring-caught,
+.stat-ring-rest {
+  fill: none;
+  stroke-width: 2px;
+  stroke-dasharray: 0 100;
+}
+
+.stat-ring-caught {
+  stroke: var(--caught);
+}
+
+.stat-ring-rest {
+  stroke: var(--slipped);
+  opacity: 0;
+  transition: opacity 600ms var(--ease-out);
+}
+
+.stat-ring-rest.is-shown {
+  opacity: 0.4;
+}
+
+.stat-ring-kicker {
+  position: absolute;
+  left: calc(100% + 16px);
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.stat-value {
   font-family: var(--mono);
-  font-size: 11.5px;
-  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(56px, 6.4vw, 112px);
+  font-weight: 300;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  color: var(--text-1);
+}
+
+.stat-rule {
+  width: 100%;
+  height: 1px;
+  border: 0;
+  margin: clamp(20px, 2vw, 32px) 0 18px;
+  background: var(--hair-strong);
+}
+
+.stat-title {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.stat-desc {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.stat-split {
+  margin: 14px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.stat-split span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.section-fig {
+  margin: 24px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 /* Section 4: Four Schemes Machine */

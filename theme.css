@@ -228,6 +228,8 @@ code {
   position: fixed;
   inset: var(--frame);
   border: 1px solid var(--hair);
+  /* solid margin outside the frame so content never shows past the hairline */
+  box-shadow: 0 0 0 var(--frame) var(--bg-0);
   pointer-events: none;
   z-index: 55;
 }

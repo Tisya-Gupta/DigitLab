@@ -399,3 +399,20 @@ test('Hero: full-bleed #hero-stage with a text equivalent and a word-by-word sta
   assert.match(index, /cue-slipped[^>]*><\/span> Slipped/);
   assert.match(index, /src="src\/landing\/motion\.js"/);
 });
+
+test('Counters: ring gauges carry #bar-* ids, values start at 0.0% and are filled at runtime', () => {
+  const index = readPage('index.html');
+  const ids = idsOf(index);
+  for (const id of ['counters', 'counters-grid', 'counters-stage']) {
+    assert.ok(ids.has(id), `Missing id="${id}" in index.html`);
+  }
+  for (const key of ['single', 'gs1-adj', 'verhoeff-adj']) {
+    assert.match(index, new RegExp(`<circle class="stat-ring-caught" id="bar-${key}"[^>]*pathLength="100"`));
+    assert.match(index, new RegExp(`id="cnt-${key}">0\\.0%<`));
+    assert.match(index, new RegExp(`id="spec-${key}">&mdash;<`));
+  }
+  // the counters controller reads the runtime numbers, it does not carry its own
+  const js = readPage('src/landing/landing.js');
+  assert.match(js, /counters\.gs1AdjacentCatchRate/);
+  assert.match(js, /stat-ring-rest/);
+});

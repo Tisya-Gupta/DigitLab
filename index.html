@@ -14,9 +14,9 @@
   <div class="preloader" id="preloader">
     <div class="preloader-center">
       <div class="preloader-ring" role="progressbar" aria-label="Calibrating the lab" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <svg class="ring-svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-          <circle class="ring-track" cx="60" cy="60" r="58" vector-effect="non-scaling-stroke"></circle>
-          <circle class="ring-fill" id="preloader-bar-fill" cx="60" cy="60" r="58" pathLength="100" vector-effect="non-scaling-stroke"></circle>
+        <svg class="ring-svg" viewBox="0 0 148 148" aria-hidden="true" focusable="false">
+          <circle class="ring-track" cx="74" cy="74" r="73"></circle>
+          <circle class="ring-fill" id="preloader-bar-fill" cx="74" cy="74" r="73" pathLength="100"></circle>
         </svg>
         <span class="preloader-pct" id="preloader-pct">0%</span>
       </div>
@@ -162,50 +162,79 @@
       </div>
     </section>
 
-    <!-- 3. Runtime Counters -->
-    <section class="band" id="counters" aria-labelledby="counters-heading">
-      <div class="band-head">
-        <div>
-          <span class="band-kicker">02 &middot; Measured Catch Rates</span>
-          <h2 class="band-title" id="counters-heading">Computed at runtime on reference specimens</h2>
-          <p class="band-copy">
-            Every rate below is measured by running <code>ValidatorSimulator.simulateErrors()</code> in your browser before the page opens.
-          </p>
+    <!-- 3. Measured catch rates (Fig. 3): title, subtitle, three method notes, three ring-gauge cards -->
+    <section class="section counters" id="counters" aria-labelledby="counters-heading">
+      <div class="counters-ambient" id="counters-stage" aria-hidden="true"></div>
+      <div class="section-inner">
+        <header class="perf-head">
+          <span class="band-kicker" data-fade>02 &middot; Measured catch rates</span>
+          <h2 class="display-title" id="counters-heading" data-reveal="lines">Computed at runtime on reference specimens</h2>
+          <p class="band-copy" data-fade>Every rate below is measured by <code>ValidatorSimulator.simulateErrors()</code> in your browser while the preloader runs.</p>
+        </header>
+
+        <div class="perf-notes">
+          <div class="perf-note" data-fade>
+            <span class="label">Enumerate</span>
+            <p>Each reference specimen is mutated exhaustively: every wrong digit, every adjacent and jump swap, every twin pair.</p>
+          </div>
+          <div class="perf-note" data-fade data-fade-delay="90">
+            <span class="label">Verify</span>
+            <p>Every mutation goes back through the real <code>ValidatorSchemes.verify()</code>. A mismatch means the check digit caught it.</p>
+          </div>
+          <div class="perf-note" data-fade data-fade-delay="180">
+            <span class="label">Count</span>
+            <p>The rate is caught over tested. Nothing here is typed in by hand; reload the page and it is recomputed.</p>
+          </div>
         </div>
-        <span class="fig-caption">Fig. 3 — Empirical catch rates by mistake class</span>
-      </div>
 
-      <div class="ambient-stage" id="counters-stage" aria-hidden="true"></div>
-      <div class="counters-grid" id="counters-grid">
-        <article class="counter-card">
-          <div class="counter-label">Single-digit substitution</div>
-          <div class="counter-value" id="cnt-single">0.0%</div>
-          <div class="counter-axis" aria-hidden="true">
-            <div class="counter-axis-fill" id="bar-single"></div>
+        <div class="stat-grid" id="counters-grid">
+        <article class="stat-card" data-fade>
+          <div class="stat-ring" aria-hidden="true">
+            <svg class="stat-ring-svg" viewBox="0 0 76 76" focusable="false">
+              <circle class="stat-ring-track" cx="38" cy="38" r="37"></circle>
+              <circle class="stat-ring-rest" cx="38" cy="38" r="37" pathLength="100"></circle>
+              <circle class="stat-ring-caught" id="bar-single" cx="38" cy="38" r="37" pathLength="100"></circle>
+            </svg>
+            <span class="stat-ring-kicker">All schemes</span>
           </div>
-          <div class="counter-ticks" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
-          <p class="counter-specimen" id="spec-single">—</p>
+          <div class="stat-value" id="cnt-single">0.0%</div>
+          <hr class="stat-rule">
+          <h3 class="stat-title">Single-digit substitution</h3>
+          <p class="stat-desc" id="spec-single">&mdash;</p>
+          <p class="stat-split" data-split-for="single"></p>
         </article>
-
-        <article class="counter-card">
-          <div class="counter-label">GS1 adjacent swap</div>
-          <div class="counter-value is-amber" id="cnt-gs1-adj">0.0%</div>
-          <div class="counter-axis" aria-hidden="true">
-            <div class="counter-axis-fill is-amber" id="bar-gs1-adj"></div>
+        <article class="stat-card" data-fade>
+          <div class="stat-ring" aria-hidden="true">
+            <svg class="stat-ring-svg" viewBox="0 0 76 76" focusable="false">
+              <circle class="stat-ring-track" cx="38" cy="38" r="37"></circle>
+              <circle class="stat-ring-rest" cx="38" cy="38" r="37" pathLength="100"></circle>
+              <circle class="stat-ring-caught" id="bar-gs1-adj" cx="38" cy="38" r="37" pathLength="100"></circle>
+            </svg>
+            <span class="stat-ring-kicker">GS1 EAN-13</span>
           </div>
-          <div class="counter-ticks" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
-          <p class="counter-specimen" id="spec-gs1-adj">—</p>
+          <div class="stat-value" id="cnt-gs1-adj">0.0%</div>
+          <hr class="stat-rule">
+          <h3 class="stat-title">GS1 adjacent swap</h3>
+          <p class="stat-desc" id="spec-gs1-adj">&mdash;</p>
+          <p class="stat-split" data-split-for="gs1-adj"></p>
         </article>
-
-        <article class="counter-card">
-          <div class="counter-label">Verhoeff adjacent swap</div>
-          <div class="counter-value" id="cnt-verhoeff-adj">0.0%</div>
-          <div class="counter-axis" aria-hidden="true">
-            <div class="counter-axis-fill" id="bar-verhoeff-adj"></div>
+        <article class="stat-card" data-fade>
+          <div class="stat-ring" aria-hidden="true">
+            <svg class="stat-ring-svg" viewBox="0 0 76 76" focusable="false">
+              <circle class="stat-ring-track" cx="38" cy="38" r="37"></circle>
+              <circle class="stat-ring-rest" cx="38" cy="38" r="37" pathLength="100"></circle>
+              <circle class="stat-ring-caught" id="bar-verhoeff-adj" cx="38" cy="38" r="37" pathLength="100"></circle>
+            </svg>
+            <span class="stat-ring-kicker">Verhoeff</span>
           </div>
-          <div class="counter-ticks" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
-          <p class="counter-specimen" id="spec-verhoeff-adj">—</p>
+          <div class="stat-value" id="cnt-verhoeff-adj">0.0%</div>
+          <hr class="stat-rule">
+          <h3 class="stat-title">Verhoeff adjacent swap</h3>
+          <p class="stat-desc" id="spec-verhoeff-adj">&mdash;</p>
+          <p class="stat-split" data-split-for="verhoeff-adj"></p>
         </article>
+        </div>
+        <p class="fig-caption section-fig">Fig. 3 &mdash; Empirical catch rates by mistake class. <span class="cue-caught" aria-hidden="true"></span> Caught share &middot; <span class="cue-slipped" aria-hidden="true"></span> Slipped share</p>
       </div>
     </section>
 
