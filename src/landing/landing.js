@@ -401,6 +401,11 @@
   }
 
   async function runCalibration() {
+    if (reducedMotion && preloaderEl) {
+      preloaderEl.classList.add('is-done');
+      preloaderEl.setAttribute('aria-hidden', 'true');
+    }
+
     setProgress(15, 'Loading typography...');
     if (document.fonts && document.fonts.ready) {
       await document.fonts.ready;
@@ -414,13 +419,14 @@
 
     const lattice = window.LabSpecimens.sampleNumberSpaceLattice(12, 10, 12);
 
-    setProgress(65, 'Running blind-spot search and warm-up simulation...');
+    setProgress(65, 'Computing catch rates...');
     blindSteps = window.LabSpecimens.buildBlindSpotSteps();
     const counters = window.LabSpecimens.computeRuntimeCounters();
+
+    setProgress(85, 'Tracing scheme machines...');
     const machineData = window.LabSpecimens.buildSchemeMachines();
     const methodReport = window.LabSpecimens.buildMethodReport('482910537');
 
-    setProgress(85, 'Initializing 3D stages and machines...');
     buildBlindButtons(blindSteps);
     initVisualStages(lattice, blindSteps);
     applyBlindStep(0, 1);

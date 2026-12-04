@@ -176,10 +176,19 @@
         const cloud = new THREE.Points(geo, mat);
         scene.add(cloud);
 
-        // Subtle bounding frame hairlines
+        // Subtle bounding frame hairlines + coordinate axis ticks
         const boxGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(13.2, 9.8, 13.2));
         const boxLine = new THREE.LineSegments(boxGeo, new THREE.LineBasicMaterial({ color: 0x173844 }));
         scene.add(boxLine);
+
+        const tickPts = [];
+        for (let t = -6; t <= 6; t += 2) {
+          tickPts.push(new THREE.Vector3(t, -4.9, 6.6), new THREE.Vector3(t, -5.25, 6.6));
+          tickPts.push(new THREE.Vector3(-6.6, -4.9, t), new THREE.Vector3(-6.95, -4.9, t));
+        }
+        const tickGeo = new THREE.BufferGeometry().setFromPoints(tickPts);
+        const tickLine = new THREE.LineSegments(tickGeo, new THREE.LineBasicMaterial({ color: 0x587480 }));
+        scene.add(tickLine);
 
         const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
         container.addEventListener('pointermove', function (e) {
@@ -198,11 +207,13 @@
           update(t) {
             pointer.x += (pointer.tx - pointer.x) * 0.06;
             pointer.y += (pointer.ty - pointer.y) * 0.06;
-            const drift = options.reducedMotion ? 0.35 : t * 0.09;
-            cloud.rotation.y = drift + pointer.x * 0.28;
-            cloud.rotation.x = 0.18 + pointer.y * 0.16;
+            const drift = options.reducedMotion ? 0.35 : t * 0.04;
+            cloud.rotation.y = drift + pointer.x * 0.05;
+            cloud.rotation.x = 0.18 + pointer.y * 0.04;
             boxLine.rotation.y = cloud.rotation.y;
             boxLine.rotation.x = cloud.rotation.x;
+            tickLine.rotation.y = cloud.rotation.y;
+            tickLine.rotation.x = cloud.rotation.x;
           }
         };
       });
@@ -346,11 +357,29 @@
       });
     }
 
+    function dispose() {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      rafId = null;
+      for (const entry of scenes.values()) {
+        entry.scene.traverse(function (obj) {
+          if (obj.geometry) obj.geometry.dispose();
+          if (obj.material) {
+            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            mats.forEach((m) => m.dispose());
+          }
+        });
+      }
+      renderer.dispose();
+    }
+
+    window.addEventListener('pagehide', dispose);
+
     return {
       initHero,
       initBlindSpots,
       renderOnce,
-      ensureLoop
+      ensureLoop,
+      dispose
     };
   }
 

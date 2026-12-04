@@ -4,12 +4,12 @@
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: var(--bg-deep);
+  background: var(--bg-0);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
-  transition: opacity 0.3s ease, visibility 0.3s ease;
+  padding: var(--s-6);
+  transition: opacity 400ms var(--ease), visibility 400ms var(--ease);
 }
 
 .preloader.is-done {
@@ -101,36 +101,36 @@
 
 .band-title {
   margin: 0;
-  font-size: clamp(26px, 3.6vw, 40px);
-  font-weight: 600;
+  font-size: 32px;
+  font-weight: 500;
   letter-spacing: -0.02em;
-  line-height: 1.12;
+  line-height: 1.14;
 }
 
 .band-copy {
-  margin: 8px 0 0;
-  color: var(--muted);
+  margin: var(--s-2) 0 0;
+  color: var(--text-2);
   max-width: 64ch;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 /* Hero stage */
 .hero-band {
   min-height: calc(100vh - 55px);
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   align-items: center;
-  gap: 32px;
-  padding-top: 48px;
-  padding-bottom: 48px;
+  gap: var(--s-8);
+  padding-top: var(--s-12);
+  padding-bottom: var(--s-12);
 }
 
 .hero-title {
-  margin: 0 0 14px;
-  font-size: clamp(34px, 4.6vw, 54px);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.06;
+  margin: 0 0 var(--s-4);
+  font-size: clamp(44px, 6vw, 88px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
 }
 
 .hero-lead {
