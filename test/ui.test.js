@@ -362,3 +362,40 @@ test('No gold accent and no CDN script/style tags on either page', () => {
     }
   }
 });
+
+test('Preloader: ring gauge on #preloader-bar-fill, real status, wordmark and keyboard-reachable enter choice', () => {
+  const index = readPage('index.html');
+  const ids = idsOf(index);
+  for (const id of ['preloader', 'preloader-pct', 'preloader-bar-fill', 'preloader-status',
+    'preloader-enter-wrap', 'preloader-enter', 'preloader-enter-sound', 'preloader-enter-orb', 'site-footer']) {
+    assert.ok(ids.has(id), `Missing id="${id}" in index.html`);
+  }
+  // the progress element is the SVG ring path, normalised to 100
+  assert.match(index, /<circle[^>]*class="ring-fill"[^>]*id="preloader-bar-fill"[^>]*pathLength="100"/);
+  assert.match(index, /role="progressbar"[^>]*aria-valuemin="0"[^>]*aria-valuemax="100"/);
+  assert.match(index, /id="preloader-status"[^>]*aria-live="polite"/);
+  assert.match(index, /class="preloader-wordmark"[^>]*aria-hidden="true">CHECK-DIGIT</);
+  // both text choices are real buttons; the decorative orb is not in the tab order
+  assert.match(index, /<button type="button"[^>]*id="preloader-enter">Enter<\/button>/);
+  assert.match(index, /<button type="button"[^>]*id="preloader-enter-sound">Enter with sound<\/button>/);
+  assert.match(index, /id="preloader-enter-orb"[^>]*tabindex="-1"[^>]*aria-hidden="true"/);
+
+  const js = readPage('src/landing/landing.js');
+  for (const status of ['Sampling number-space lattice', 'Computing catch rates', 'Tracing scheme machines']) {
+    assert.ok(js.includes(status), `Preloader status "${status}" missing`);
+  }
+});
+
+test('Hero: full-bleed #hero-stage with a text equivalent and a word-by-word statement', () => {
+  const index = readPage('index.html');
+  const ids = idsOf(index);
+  for (const id of ['hero', 'hero-stage', 'hero-stage-desc', 'hero-heading', 'hero-renderer-mode']) {
+    assert.ok(ids.has(id), `Missing id="${id}" in index.html`);
+  }
+  assert.match(index, /id="hero-stage"[^>]*role="img"[^>]*aria-describedby="hero-stage-desc"/);
+  assert.match(index, /id="hero-heading"[^>]*data-reveal="words"[^>]*>What does a check digit miss\?</);
+  // legend pairs colour with a shape cue and a word
+  assert.match(index, /cue-caught[^>]*><\/span> Caught/);
+  assert.match(index, /cue-slipped[^>]*><\/span> Slipped/);
+  assert.match(index, /src="src\/landing\/motion\.js"/);
+});

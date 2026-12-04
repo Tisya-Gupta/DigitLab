@@ -68,12 +68,123 @@
   let machineTimer = null;
   let machineSpeed = 1;
 
+  const motion = window.LabMotion || null;
+  const preloaderRingEl = preloaderEl ? preloaderEl.querySelector('.preloader-ring') : null;
+  const enterWrapEl = $('preloader-enter-wrap');
+  const enterBtnEl = $('preloader-enter');
+  const enterSoundBtnEl = $('preloader-enter-sound');
+  const enterOrbEl = $('preloader-enter-orb');
+  const heroStageDescEl = $('hero-stage-desc');
+  const inertTargets = ['top-nav', 'main-content', 'site-footer']
+    .map((id) => $(id))
+    .concat(Array.from(document.querySelectorAll('.audio-dock, .skip-link')))
+    .filter(Boolean);
+
   function setProgress(pct, status) {
     const clamped = Math.max(0, Math.min(100, Math.round(pct)));
     if (preloaderPctEl) preloaderPctEl.textContent = clamped + '%';
-    if (preloaderFillEl) preloaderFillEl.style.width = clamped + '%';
+    // ring path uses pathLength=100, so the dash offset is the remaining share
+    if (preloaderFillEl) preloaderFillEl.style.strokeDashoffset = String(100 - clamped);
+    if (preloaderRingEl) preloaderRingEl.setAttribute('aria-valuenow', String(clamped));
     if (preloaderStatusEl && status) preloaderStatusEl.textContent = status;
   }
+
+  function nextFrame() {
+    return new Promise(function (resolve) {
+      if (reducedMotion) return resolve();
+      window.requestAnimationFrame(function () { window.setTimeout(resolve, 90); });
+    });
+  }
+
+  function setPageInert(on) {
+    inertTargets.forEach(function (el) {
+      if (on) el.setAttribute('inert', '');
+      else el.removeAttribute('inert');
+    });
+    document.body.classList.toggle('is-locked', on);
+  }
+
+  // Round enter orb drifts toward the cursor within a 40px radius (desktop, motion OK)
+  function wireEnterOrb() {
+    if (!enterOrbEl || reducedMotion || !window.matchMedia('(pointer: fine)').matches) return;
+    const RADIUS = 40;
+    const pos = { x: 0, y: 0, tx: 0, ty: 0 };
+    let raf = null;
+    function loop() {
+      pos.x += (pos.tx - pos.x) * 0.14;
+      pos.y += (pos.ty - pos.y) * 0.14;
+      enterOrbEl.style.transform = 'translate3d(' + pos.x.toFixed(2) + 'px,' + pos.y.toFixed(2) + 'px,0)';
+      if (Math.abs(pos.tx - pos.x) > 0.1 || Math.abs(pos.ty - pos.y) > 0.1) raf = window.requestAnimationFrame(loop);
+      else raf = null;
+    }
+    preloaderEl.addEventListener('pointermove', function (e) {
+      const r = enterOrbEl.getBoundingClientRect();
+      const cx = r.left + r.width / 2 - pos.x;
+      const cy = r.top + r.height / 2 - pos.y;
+      let dx = e.clientX - cx;
+      let dy = e.clientY - cy;
+      const d = Math.hypot(dx, dy);
+      if (d > RADIUS) {
+        dx = (dx / d) * RADIUS;
+        dy = (dy / d) * RADIUS;
+      }
+      pos.tx = dx;
+      pos.ty = dy;
+      if (raf === null) raf = window.requestAnimationFrame(loop);
+    });
+    preloaderEl.addEventListener('pointerleave', function () {
+      pos.tx = 0;
+      pos.ty = 0;
+      if (raf === null) raf = window.requestAnimationFrame(loop);
+    });
+  }
+
+  function setAudio(on) {
+    if (audio) audio.setEnabled(on);
+    if (audioToggleEl) audioToggleEl.setAttribute('aria-pressed', on ? 'true' : 'false');
+    const labelEl = $('audio-label');
+    if (labelEl) labelEl.textContent = on ? 'Audio: ON' : 'Audio: OFF';
+  }
+
+  function revealHero() {
+    const titleEl = $('hero-heading');
+    if (!motion || !titleEl) return;
+    const words = titleEl.querySelectorAll('.rv-inner').length;
+    motion.reveal(titleEl);
+    // kicker, lead, CTAs, legend and meta fade in after the statement lands
+    const after = reducedMotion ? 0 : 520 + words * motion.STAGGER_MS;
+    Array.from(document.querySelectorAll('#hero [data-fade]')).forEach(function (el, i) {
+      el.style.setProperty('--fade-delay', (after + i * 90) + 'ms');
+      motion.reveal(el);
+    });
+  }
+
+  function enterSite(withSound) {
+    if (!preloaderEl || preloaderEl.classList.contains('is-done')) return;
+    if (withSound) setAudio(true);
+    preloaderEl.classList.add('is-done');
+    preloaderEl.setAttribute('aria-hidden', 'true');
+    setPageInert(false);
+    revealHero();
+    const heading = $('hero-heading');
+    if (heading) {
+      heading.setAttribute('tabindex', '-1');
+      heading.focus({ preventScroll: true });
+    }
+    if (audio && withSound) audio.ping('transition');
+  }
+
+  function showEnterChoice() {
+    if (!enterWrapEl) return enterSite(false);
+    enterWrapEl.hidden = false;
+    if (preloaderStatusEl) preloaderStatusEl.textContent = 'Calibration complete. Choose how to enter.';
+    if (enterBtnEl) enterBtnEl.focus({ preventScroll: true });
+  }
+
+  if (enterBtnEl) enterBtnEl.addEventListener('click', function () { enterSite(false); });
+  if (enterOrbEl) enterOrbEl.addEventListener('click', function () { enterSite(false); });
+  if (enterSoundBtnEl) enterSoundBtnEl.addEventListener('click', function () { enterSite(true); });
+  if (preloaderEl) wireEnterOrb();
 
   function renderBlindReadout(step) {
     if (!step || !blindDigitsEl) return;
@@ -467,7 +578,7 @@
       if (countersStageEl) countersStageCtrl = shared3D.initAmbientField('counters', countersStageEl, { mode: 'wave', count: 720 });
       if (machineStageEl) machineStageCtrl = shared3D.initAmbientField('machine', machineStageEl, { mode: 'luhn', count: 640 });
       if (ctaStageEl) ctaStageCtrl = shared3D.initAmbientField('cta', ctaStageEl, { mode: 'lattice', count: 720 });
-      if (heroModeEl) heroModeEl.textContent = reducedMotion ? 'WebGL (static)' : 'WebGL · 60fps cap';
+      if (heroModeEl) heroModeEl.textContent = reducedMotion ? 'WebGL · static' : 'WebGL';
       shared3D.ensureLoop();
       return;
     }
@@ -484,44 +595,57 @@
   }
 
   async function runCalibration() {
-    if (reducedMotion && preloaderEl) {
-      preloaderEl.classList.add('is-done');
-      preloaderEl.setAttribute('aria-hidden', 'true');
-    }
-
-    setProgress(15, 'Loading typography...');
-    if (document.fonts && document.fonts.ready) {
-      await document.fonts.ready;
-    }
-
-    setProgress(40, 'Sampling number-space lattice...');
+    setPageInert(true);
     if (!window.ValidatorSchemes || !window.ValidatorSimulator || !window.LabSpecimens) {
-      setProgress(100, 'Engine modules missing.');
+      setProgress(0, 'Engine modules missing.');
       return;
     }
 
-    const lattice = window.LabSpecimens.sampleNumberSpaceLattice(12, 10, 12);
+    let lattice = null;
+    let counters = null;
+    let machineData = null;
+    let methodReport = null;
 
-    setProgress(65, 'Computing catch rates...');
-    blindSteps = window.LabSpecimens.buildBlindSpotSteps();
-    const counters = window.LabSpecimens.computeRuntimeCounters();
+    // Each task is real work; progress = completed / total.
+    const tasks = [
+      { status: 'Loading typography\u2026', run: function () { return document.fonts && document.fonts.ready; } },
+      { status: 'Sampling number-space lattice\u2026', run: function () { lattice = window.LabSpecimens.sampleNumberSpaceLattice(12, 10, 12); } },
+      { status: 'Searching blind-spot mutations\u2026', run: function () { blindSteps = window.LabSpecimens.buildBlindSpotSteps().slice(0, 4); } },
+      { status: 'Computing catch rates\u2026', run: function () { counters = window.LabSpecimens.computeRuntimeCounters(); } },
+      { status: 'Tracing scheme machines\u2026', run: function () { machineData = window.LabSpecimens.buildSchemeMachines(); } },
+      { status: 'Enumerating exhaustive mutations\u2026', run: function () { methodReport = window.LabSpecimens.buildMethodReport('482910537'); } },
+      {
+        status: 'Building scenes\u2026',
+        run: function () {
+          if (motion) motion.prepareReveals(document);
+          describeHero(lattice);
+          buildBlindButtons(blindSteps);
+          initVisualStages(lattice, blindSteps);
+          applyBlindStep(0, 1);
+          initCounters(counters);
+          initMachines(machineData);
+          initMethod(methodReport);
+          if (motion) motion.observeReveals(document);
+        }
+      }
+    ];
 
-    setProgress(85, 'Tracing scheme machines...');
-    const machineData = window.LabSpecimens.buildSchemeMachines();
-    const methodReport = window.LabSpecimens.buildMethodReport('482910537');
-
-    buildBlindButtons(blindSteps);
-    initVisualStages(lattice, blindSteps);
-    applyBlindStep(0, 1);
-    initCounters(counters);
-    initMachines(machineData);
-    initMethod(methodReport);
-
-    setProgress(100, 'Calibration complete.');
-    if (preloaderEl) {
-      preloaderEl.classList.add('is-done');
-      preloaderEl.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < tasks.length; i++) {
+      setProgress((i / tasks.length) * 100, tasks[i].status);
+      await nextFrame();
+      await tasks[i].run();
     }
+    setProgress(100, 'Calibration complete.');
+    if (!reducedMotion) await new Promise((r) => window.setTimeout(r, 260));
+    showEnterChoice();
+  }
+
+  function describeHero(lattice) {
+    if (!heroStageDescEl || !lattice) return;
+    const valid = lattice.filter((p) => p.valid).length;
+    heroStageDescEl.textContent =
+      'Lattice of ' + lattice.length + ' sampled 13-digit numbers that share one prefix. ' +
+      valid + ' of them (' + ((valid / lattice.length) * 100).toFixed(1) + '%) carry a valid GS1 check digit and are drawn in cyan; the rest are dim.';
   }
 
   // Active nav anchor via IntersectionObserver (avoids layout reads on scroll)
@@ -580,14 +704,11 @@
 
   if (audioToggleEl) {
     audioToggleEl.addEventListener('click', function () {
-      const nextOn = audioToggleEl.getAttribute('aria-pressed') !== 'true';
-      if (audio) audio.setEnabled(nextOn);
-      audioToggleEl.setAttribute('aria-pressed', nextOn ? 'true' : 'false');
-      const labelEl = $('audio-label');
-      if (labelEl) labelEl.textContent = nextOn ? 'Audio: ON' : 'Audio: OFF';
+      setAudio(audioToggleEl.getAttribute('aria-pressed') !== 'true');
     });
   }
 
+  if (motion) motion.init();
   updateScroll();
   runCalibration();
 })();

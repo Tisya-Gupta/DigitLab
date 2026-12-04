@@ -10,18 +10,43 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
-  <!-- 0. Real-work Preloader -->
-  <div class="preloader" id="preloader" role="status" aria-live="polite">
-    <div class="preloader-box">
-      <div class="preloader-top">
-        <span class="preloader-label">Calibrating the lab</span>
+  <!-- 0. Real-work preloader: ring gauge, real task status, giant wordmark, enter choice -->
+  <div class="preloader" id="preloader">
+    <div class="preloader-center">
+      <div class="preloader-ring" role="progressbar" aria-label="Calibrating the lab" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <svg class="ring-svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+          <circle class="ring-track" cx="60" cy="60" r="58" vector-effect="non-scaling-stroke"></circle>
+          <circle class="ring-fill" id="preloader-bar-fill" cx="60" cy="60" r="58" pathLength="100" vector-effect="non-scaling-stroke"></circle>
+        </svg>
         <span class="preloader-pct" id="preloader-pct">0%</span>
       </div>
-      <div class="preloader-bar" aria-hidden="true">
-        <div class="preloader-bar-fill" id="preloader-bar-fill"></div>
+      <p class="preloader-label" aria-hidden="true"><span>Calibrating</span><span>the lab</span></p>
+      <p class="preloader-status" id="preloader-status" aria-live="polite">Initializing modules&hellip;</p>
+
+      <div class="preloader-enter" id="preloader-enter-wrap" hidden>
+        <button type="button" class="enter-orb" id="preloader-enter-orb" tabindex="-1" aria-hidden="true">
+          <span class="enter-orb-arrow">&#8599;</span>
+        </button>
+        <div class="enter-choices" role="group" aria-label="Enter the lab">
+          <button type="button" class="enter-choice" id="preloader-enter">Enter</button>
+          <span class="enter-sep" aria-hidden="true">/</span>
+          <button type="button" class="enter-choice" id="preloader-enter-sound">Enter with sound</button>
+        </div>
       </div>
-      <p class="preloader-status" id="preloader-status">Initializing modules...</p>
     </div>
+    <div class="preloader-wordmark" aria-hidden="true">CHECK-DIGIT</div>
+    <!-- 1px outer outline for the live-text wordmark without tracing the variable font's overlapping contours -->
+    <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <filter id="wordmark-outline" x="-2%" y="-10%" width="104%" height="120%" color-interpolation-filters="sRGB">
+        <feMorphology in="SourceAlpha" operator="dilate" radius="1" result="grown"></feMorphology>
+        <feComposite in="grown" in2="SourceAlpha" operator="out" result="ring"></feComposite>
+        <feFlood flood-color="#e6f1f4" flood-opacity="0.24" result="lineColor"></feFlood>
+        <feComposite in="lineColor" in2="ring" operator="in" result="outline"></feComposite>
+        <feFlood flood-color="#e6f1f4" flood-opacity="0.06" result="fillColor"></feFlood>
+        <feComposite in="fillColor" in2="SourceAlpha" operator="in" result="fill"></feComposite>
+        <feMerge><feMergeNode in="fill"></feMergeNode><feMergeNode in="outline"></feMergeNode></feMerge>
+      </filter>
+    </svg>
   </div>
 
   <!-- Fixed chrome: 1px inset frame, top mark + anchors, progress line, audio dock -->
@@ -61,31 +86,34 @@
   </div>
 
   <main class="landing-main" id="main-content">
-    <!-- 1. Hero -->
-    <section class="band hero-band" id="hero" aria-labelledby="hero-heading">
-      <div>
-        <span class="band-kicker">Check-Digit Lab &middot; Error Detection Study</span>
-        <h1 class="hero-title" id="hero-heading">What does a check digit miss?</h1>
-        <p class="hero-lead">
-          Barcodes, payment cards, book ISBNs, and national IDs end with a single digit computed from the rest. It blocks most typing mistakes before a database lookup, yet specific digit swaps pass unchanged.
-        </p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#blind-spots">Inspect blind spots</a>
-          <a class="btn btn-ghost" href="lab.html" data-transition>Open the lab</a>
-        </div>
-        <div class="hero-legend">
-          <span class="legend-item"><span class="cue-caught" aria-hidden="true"></span> Cyan = Caught</span>
-          <span class="legend-item"><span class="cue-slipped" aria-hidden="true"></span> Amber = Slipped</span>
+    <!-- 1. Hero: full-bleed lattice, word-by-word statement -->
+    <section class="hero" id="hero" aria-labelledby="hero-heading">
+      <div class="hero-stage" id="hero-stage" role="img" aria-label="Point lattice of sampled 13-digit numbers; valid check-digit numbers are drawn in cyan" aria-describedby="hero-stage-desc"></div>
+      <p class="sr-only" id="hero-stage-desc">Computing the sampled number space&hellip;</p>
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="hero-content">
+        <span class="band-kicker" data-fade>Check-Digit Lab &middot; Error detection study</span>
+        <h1 class="hero-title" id="hero-heading" data-reveal="words" data-reveal-manual>What does a check digit miss?</h1>
+        <div class="hero-foot">
+          <p class="hero-lead" data-fade>
+            Barcodes, payment cards, book ISBNs and national IDs end with a single digit computed from the rest. It blocks most typing mistakes before a database lookup, yet specific digit swaps pass unchanged.
+          </p>
+          <div class="hero-actions" data-fade>
+            <a class="btn btn-primary" href="#blind-spots">Inspect blind spots <span class="arrow" aria-hidden="true">&#8600;</span></a>
+            <a class="btn btn-ghost" href="lab.html" data-transition>Open the lab <span class="arrow" aria-hidden="true">&#8599;</span></a>
+          </div>
+          <div class="hero-legend" data-fade>
+            <span class="legend-item"><span class="cue-caught" aria-hidden="true"></span> Caught</span>
+            <span class="legend-item"><span class="cue-slipped" aria-hidden="true"></span> Slipped</span>
+          </div>
         </div>
       </div>
 
-      <figure class="stage-frame" aria-label="3D lattice of sampled 13-digit numbers">
-        <div class="stage-canvas-wrap" id="hero-stage" role="img" aria-label="Point lattice showing valid check-digit numbers in cyan within a sampled number space"></div>
-        <figcaption class="stage-meta">
-          <span>Fig. 1 — Illustrative sample of the number space.</span>
-          <span class="mono" id="hero-renderer-mode">WebGL</span>
-        </figcaption>
-      </figure>
+      <div class="hero-meta" data-fade>
+        <span class="fig-caption">Fig. 1 &mdash; Sampled number space</span>
+        <span class="fig-caption" id="hero-renderer-mode">WebGL</span>
+      </div>
     </section>
 
     <!-- 2. Blind spots (Pinned Scroll Scene) -->
@@ -305,7 +333,7 @@
     </section>
   </main>
 
-  <footer class="landing-footer">
+  <footer class="landing-footer" id="site-footer">
     <span>Check-Digit Lab &middot; Pure client-side verification &amp; exhaustive simulation</span>
     <span><a href="lab.html" data-transition>Workbench</a> &middot; CLI: <code>node src/cli.js</code></span>
   </footer>
@@ -317,6 +345,7 @@
   <script src="src/landing/scene3d.js"></script>
   <script src="src/landing/fallback2d.js"></script>
   <script src="src/landing/audio.js"></script>
+  <script src="src/landing/motion.js"></script>
   <script src="src/transition.js"></script>
   <script src="src/chrome.js"></script>
   <script src="src/landing/landing.js"></script>

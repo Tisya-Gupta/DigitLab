@@ -144,6 +144,11 @@ button {
   outline-offset: 3px;
 }
 
+/* programmatic focus targets (headings, sections) are not controls */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
 code {
   font-family: var(--mono);
   font-size: 0.9em;
