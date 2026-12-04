@@ -1,0 +1,23 @@
+{
+  "name": "validator-lab",
+  "version": "1.0.0",
+  "description": "Barcode, card number, and ID check-digit validator with typing-error simulation and blind-spot analysis.",
+  "main": "src/schemes.js",
+  "bin": {
+    "validator-lab": "./src/cli.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "cli": "node src/cli.js"
+  },
+  "keywords": [
+    "check-digit",
+    "luhn",
+    "ean-13",
+    "upc-a",
+    "isbn-10",
+    "verhoeff",
+    "error-detection"
+  ],
+  "license": "MIT"
+}

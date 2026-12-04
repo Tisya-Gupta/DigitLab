@@ -1,0 +1,286 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const ROOT = path.join(__dirname, '..');
+
+function createMockElement(tag, id) {
+  const classes = new Set();
+  const listeners = new Map();
+  const attrs = {};
+  const node = {
+    tagName: tag.toUpperCase(),
+    id: id || '',
+    value: '',
+    type: '',
+    placeholder: '',
+    checked: false,
+    title: '',
+    dataset: {},
+    style: {},
+    children: [],
+    parentNode: null,
+    _textContent: '',
+    classList: {
+      add: (...names) => names.forEach((n) => classes.add(n)),
+      remove: (...names) => names.forEach((n) => classes.delete(n)),
+      toggle: (name, force) => {
+        if (force === undefined) {
+          if (classes.has(name)) classes.delete(name);
+          else classes.add(name);
+        } else if (force) {
+          classes.add(name);
+        } else {
+          classes.delete(name);
+        }
+      },
+      contains: (name) => classes.has(name)
+    },
+    get className() {
+      return Array.from(classes).join(' ');
+    },
+    set className(val) {
+      classes.clear();
+      String(val || '').split(/\s+/).filter(Boolean).forEach((n) => classes.add(n));
+    },
+    get firstChild() {
+      return node.children[0] || null;
+    },
+    get textContent() {
+      if (node.children.length === 0) {
+        return node._textContent;
+      }
+      return node._textContent + node.children.map((c) => c.textContent).join('');
+    },
+    set textContent(val) {
+      node.children = [];
+      node._textContent = String(val ?? '');
+    },
+    appendChild(child) {
+      child.parentNode = node;
+      node.children.push(child);
+      return child;
+    },
+    append(...items) {
+      for (const item of items) {
+        node.appendChild(typeof item === 'string' ? { nodeType: 3, textContent: item, children: [] } : item);
+      }
+    },
+    removeChild(child) {
+      const idx = node.children.indexOf(child);
+      if (idx >= 0) {
+        node.children.splice(idx, 1);
+        child.parentNode = null;
+      }
+      return child;
+    },
+    setAttribute(k, v) {
+      attrs[k] = String(v);
+      if (k.startsWith('data-')) {
+        node.dataset[k.slice(5)] = String(v);
+      }
+    },
+    getAttribute(k) {
+      return attrs[k];
+    },
+    addEventListener(type, fn) {
+      if (!listeners.has(type)) listeners.set(type, []);
+      listeners.get(type).push(fn);
+    },
+    dispatchEvent(evt) {
+      const e = Object.assign({ preventDefault() {} }, evt, { target: node });
+      const list = listeners.get(e.type) || [];
+      list.forEach((fn) => fn(e));
+    },
+    click() {
+      node.dispatchEvent({ type: 'click' });
+    },
+    focus() {},
+    scrollIntoView() {},
+    querySelectorAll(selector) {
+      const out = [];
+      function walk(curr) {
+        for (const c of curr.children) {
+          if (selector === 'input[type="checkbox"]' && c.tagName === 'INPUT' && c.type === 'checkbox') {
+            out.push(c);
+          }
+          walk(c);
+        }
+      }
+      walk(node);
+      return out;
+    }
+  };
+  return node;
+}
+
+function bootAppInSandbox() {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const idsInHtml = new Set();
+  const idRegex = /\bid="([^"]+)"/g;
+  let match;
+  while ((match = idRegex.exec(html)) !== null) {
+    idsInHtml.add(match[1]);
+  }
+
+  const elementsById = new Map();
+  const tagWithIdRegex = /<([a-z0-9]+)([^>]*\bid="([^"]+)"[^>]*)>/gi;
+  while ((match = tagWithIdRegex.exec(html)) !== null) {
+    const tag = match[1];
+    const attrs = match[2];
+    const id = match[3];
+    const el = createMockElement(tag, id);
+    const clsMatch = attrs.match(/\bclass="([^"]+)"/);
+    if (clsMatch) {
+      el.className = clsMatch[1];
+    }
+    if (id === 'view-slipped-btn') {
+      el.dataset.view = 'slipped';
+    } else if (id === 'view-caught-btn') {
+      el.dataset.view = 'caught';
+    }
+    elementsById.set(id, el);
+  }
+
+  const verifyModeBtn = createMockElement('button');
+  verifyModeBtn.className = 'seg-btn active';
+  verifyModeBtn.dataset.mode = 'verify';
+
+  const computeModeBtn = createMockElement('button');
+  computeModeBtn.className = 'seg-btn';
+  computeModeBtn.dataset.mode = 'compute';
+
+  const documentMock = {
+    getElementById(id) {
+      return elementsById.get(id) || null;
+    },
+    querySelectorAll(selector) {
+      if (selector.includes('data-mode')) {
+        return [verifyModeBtn, computeModeBtn];
+      }
+      return [];
+    },
+    createElement(tag) {
+      return createMockElement(tag);
+    },
+    createTextNode(text) {
+      return {
+        nodeType: 3,
+        textContent: String(text),
+        children: []
+      };
+    }
+  };
+
+  const sandbox = {
+    window: null,
+    document: documentMock,
+    console: console,
+    Set: Set,
+    Array: Array,
+    Object: Object,
+    String: String,
+    Number: Number,
+    Math: Math
+  };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+  vm.createContext(sandbox);
+
+  const schemesSrc = fs.readFileSync(path.join(ROOT, 'src/schemes.js'), 'utf8');
+  const simSrc = fs.readFileSync(path.join(ROOT, 'src/simulator.js'), 'utf8');
+  const appSrc = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+
+  vm.runInContext(schemesSrc, sandbox, { filename: 'src/schemes.js' });
+  vm.runInContext(simSrc, sandbox, { filename: 'src/simulator.js' });
+  vm.runInContext(appSrc, sandbox, { filename: 'app.js' });
+
+  return {
+    elementsById,
+    verifyModeBtn,
+    computeModeBtn
+  };
+}
+
+test('Every DOM id referenced in app.js exists in index.html', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const appSrc = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+
+  const htmlIds = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+  const appIds = [...appSrc.matchAll(/\$\(['"]([^'"]+)['"]\)/g)].map((m) => m[1]);
+
+  assert.ok(appIds.length > 10);
+  for (const id of appIds) {
+    assert.ok(htmlIds.has(id), `Missing id="${id}" in index.html`);
+  }
+});
+
+test('Initial UI starts clean without pre-filled dummy sample data', () => {
+  const { elementsById } = bootAppInSandbox();
+  assert.equal(elementsById.get('number-input').value, '');
+  assert.equal(elementsById.get('result-banner').classList.contains('hidden'), true);
+  assert.equal(elementsById.get('sim-results').classList.contains('hidden'), true);
+});
+
+test('Web UI supports verify, compute, repair, caught/unnoticed toggle, and scheme switching', () => {
+  const { elementsById, verifyModeBtn, computeModeBtn } = bootAppInSandbox();
+
+  const banner = elementsById.get('result-banner');
+  const traceBody = elementsById.get('trace-body');
+  const simResults = elementsById.get('sim-results');
+  const reportList = elementsById.get('report-list');
+  const viewSlippedBtn = elementsById.get('view-slipped-btn');
+  const viewCaughtBtn = elementsById.get('view-caught-btn');
+  const input = elementsById.get('number-input');
+  const validatorForm = elementsById.get('validator-form');
+
+  // Verify a real GS1 ISBN-13 book barcode
+  const schemeTabs = elementsById.get('scheme-tabs').children;
+  assert.equal(schemeTabs.length, 4);
+  schemeTabs[1].click(); // GS1 Barcode
+  input.value = '978-0-13-110362-7';
+  validatorForm.dispatchEvent({ type: 'submit' });
+  assert.match(banner.textContent, /Valid EAN-13/);
+  assert.equal(traceBody.children.length, 13);
+  assert.equal(simResults.classList.contains('hidden'), false);
+  assert.ok(reportList.children.length > 0);
+
+  // Switch report tab to Caught Mistakes
+  viewCaughtBtn.click();
+  assert.equal(viewCaughtBtn.classList.contains('active'), true);
+  assert.match(reportList.textContent, /Rejected by check digit/);
+
+  // Switch back to Unnoticed (Slipped)
+  viewSlippedBtn.click();
+  assert.equal(viewSlippedBtn.classList.contains('active'), true);
+
+  // Switch to Compute Check Digit mode on Luhn
+  schemeTabs[0].click();
+  computeModeBtn.click();
+  input.value = '7992739871';
+  validatorForm.dispatchEvent({ type: 'submit' });
+  assert.match(banner.textContent, /Computed check digit: 3/);
+  assert.match(banner.textContent, /79927398713/);
+
+  // Click "Verify & Simulate 79927398713"
+  const verifyActionBtn = banner.children.find((c) => c.tagName === 'BUTTON');
+  assert.ok(verifyActionBtn);
+  verifyActionBtn.click();
+  assert.equal(input.value, '79927398713');
+  assert.equal(verifyModeBtn.classList.contains('active'), true);
+  assert.match(banner.textContent, /Valid/);
+
+  // Test invalid number and one-click repair
+  input.value = '79927398714';
+  validatorForm.dispatchEvent({ type: 'submit' });
+  assert.match(banner.textContent, /Invalid check digit/);
+  const repairBtn = banner.children.find((c) => c.tagName === 'BUTTON');
+  assert.ok(repairBtn);
+  repairBtn.click();
+  assert.equal(input.value, '79927398713');
+  assert.match(banner.textContent, /Valid/);
+});
