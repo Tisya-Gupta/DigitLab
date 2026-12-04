@@ -59,7 +59,6 @@
   let machineStageCtrl = null;
   let ctaStageCtrl = null;
   let shared3D = null;
-  let manualStepOverride = null;
   let lastRenderedStep = -1;
 
   let machines = [];
@@ -186,47 +185,17 @@
   if (enterSoundBtnEl) enterSoundBtnEl.addEventListener('click', function () { enterSite(true); });
   if (preloaderEl) wireEnterOrb();
 
-  function renderBlindReadout(step) {
-    if (!step || !blindDigitsEl) return;
-    blindDigitsEl.innerHTML = '';
-    const hits = new Set(step.positions);
-    const hitClass = step.valid ? 'digit-hit-slipped' : 'digit-hit-caught';
-
-    for (let i = 0; i < step.mutated.length; i++) {
-      if (hits.has(i)) {
-        const s = document.createElement('span');
-        s.className = hitClass;
-        s.textContent = step.mutated[i];
-        blindDigitsEl.appendChild(s);
-      } else {
-        blindDigitsEl.appendChild(document.createTextNode(step.mutated[i]));
-      }
-    }
-
-    blindTotalEl.textContent = String(step.total);
-    blindRemEl.textContent = step.total + ' mod ' + step.modulus + ' = ' + step.remainder;
-    blindVerdictEl.innerHTML = '';
-    const cue = document.createElement('span');
-    cue.className = step.valid ? 'cue-slipped' : 'cue-caught';
-    cue.setAttribute('aria-hidden', 'true');
-    blindVerdictEl.appendChild(cue);
-    blindVerdictEl.appendChild(document.createTextNode(step.valid ? 'Slipped' : 'Caught'));
-    blindVerdictEl.className = 'readout-val ' + (step.valid ? 'is-slipped' : 'is-caught');
-    blindExplEl.textContent = step.reason;
-    blindDescEl.textContent = step.description;
-  }
-
   function wireTablistArrows(container, selector) {
     if (!container) return;
     container.addEventListener('keydown', function (e) {
-      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
       const tabs = Array.from(container.querySelectorAll(selector));
       const idx = tabs.indexOf(document.activeElement);
       if (idx < 0) return;
       e.preventDefault();
       let next = idx;
-      if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
-      else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (idx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (idx - 1 + tabs.length) % tabs.length;
       else if (e.key === 'Home') next = 0;
       else if (e.key === 'End') next = tabs.length - 1;
       tabs[next].focus();
@@ -234,29 +203,257 @@
     });
   }
 
+  // --- Pinned switch sections: generic scroll-to-step controller ---
+  function isPinMode() {
+    return !reducedMotion;
+  }
+
+  function createPin(trackEl, count, onStep) {
+    const stickyEl = trackEl ? trackEl.querySelector('.pin-sticky') : null;
+    if (trackEl) trackEl.style.setProperty('--pin-steps', String(count));
+    let manual = null; // step chosen via the switch-nav while the scroll catches up
+    let pinned = false;
+
+    function metrics() {
+      const top = trackEl.getBoundingClientRect().top + window.scrollY;
+      const travel = Math.max(1, trackEl.offsetHeight - window.innerHeight);
+      return { top: top, travel: travel };
+    }
+
+    function update() {
+      if (!trackEl || !isPinMode()) return;
+      const rect = trackEl.getBoundingClientRect();
+      const travel = Math.max(1, trackEl.offsetHeight - window.innerHeight);
+      const traveled = -rect.top;
+      const nowPinned = traveled >= 0 && traveled <= travel;
+      if (nowPinned !== pinned) {
+        pinned = nowPinned;
+        if (stickyEl) stickyEl.classList.toggle('is-pinned', pinned);
+      }
+      if (rect.bottom < -50 || rect.top > window.innerHeight + 50) return;
+      const norm = Math.max(0, Math.min(1, traveled / travel));
+      const scaled = norm * count;
+      const idx = Math.min(count - 1, Math.floor(scaled));
+      const local = idx === count - 1 && norm >= 0.995 ? 1 : Math.min(1, (scaled - idx) * 1.6);
+      if (manual !== null) {
+        if (manual === idx) manual = null;
+        else return;
+      }
+      onStep(idx, local, false);
+    }
+
+    function jumpTo(idx) {
+      onStep(idx, 1, true);
+      if (!trackEl || !isPinMode()) return;
+      manual = idx;
+      const m = metrics();
+      // land in the settled part of the step (after its intro motion)
+      const y = m.top + ((idx + 0.7) / count) * m.travel;
+      if (motion) motion.scrollToY(y);
+      else window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+
+    return { update: update, jumpTo: jumpTo, isPinned: function () { return pinned; } };
+  }
+
+  function setPanelTitles(container, activeIdx) {
+    if (!container) return;
+    Array.from(container.children).forEach(function (t, i) {
+      t.classList.toggle('is-active', i === activeIdx);
+      t.classList.toggle('is-past', i < activeIdx);
+    });
+  }
+
+  function setPinCounter(sectionEl, idx, total) {
+    if (!sectionEl) return;
+    const now = sectionEl.querySelector('[data-pin-now]');
+    const tot = sectionEl.querySelector('[data-pin-total]');
+    if (now) now.textContent = String(idx + 1).padStart(2, '0');
+    if (tot) tot.textContent = String(total).padStart(2, '0');
+  }
+
+  function buildSwitchItem(labelText, idx, active) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'switch-item' + (active ? ' active' : '');
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    btn.tabIndex = active ? 0 : -1;
+    const dot = document.createElement('span');
+    dot.className = 'switch-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('span');
+    label.className = 'switch-label';
+    label.textContent = labelText;
+    btn.append(dot, label);
+    btn.dataset.idx = String(idx);
+    return btn;
+  }
+
+  function setSwitchActive(container, selector, idx) {
+    if (!container) return;
+    container.querySelectorAll(selector).forEach(function (b, i) {
+      const on = i === idx;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+  }
+
+  function splitStepTitle(title) {
+    const m = /^(\([a-z]\))\s*(.*)$/i.exec(title);
+    return m ? { letter: m[1], text: m[2] } : { letter: '', text: title };
+  }
+
+  function buildTitleEl(letter, text) {
+    const h = document.createElement('h3');
+    h.className = 'pin-title';
+    if (letter) {
+      const l = document.createElement('span');
+      l.className = 'pin-letter';
+      l.textContent = letter;
+      h.appendChild(l);
+    }
+    h.appendChild(document.createTextNode(text));
+    return h;
+  }
+
+  // --- Section 2: Blind spots (pinned) ---
+  const blindSectionEl = $('blind-spots');
+  const blindTitlesEl = $('blind-panel-titles');
+  const blindStaticEl = $('blind-static');
+  const blindStaticListEl = $('blind-static-list');
+  let blindPin = null;
+
+  function fillDigits(target, step) {
+    target.innerHTML = '';
+    const hits = new Set(step.positions);
+    const hitClass = step.valid ? 'digit-hit-slipped' : 'digit-hit-caught';
+    for (let i = 0; i < step.mutated.length; i++) {
+      if (hits.has(i)) {
+        const s = document.createElement('span');
+        s.className = hitClass;
+        s.textContent = step.mutated[i];
+        target.appendChild(s);
+      } else {
+        target.appendChild(document.createTextNode(step.mutated[i]));
+      }
+    }
+  }
+
+  function fillVerdict(target, step) {
+    target.innerHTML = '';
+    const cue = document.createElement('span');
+    cue.className = step.valid ? 'cue-slipped' : 'cue-caught';
+    cue.setAttribute('aria-hidden', 'true');
+    target.appendChild(cue);
+    target.appendChild(document.createTextNode(step.valid ? 'Slipped' : 'Caught'));
+    target.className = 'readout-val ' + (step.valid ? 'is-slipped' : 'is-caught');
+  }
+
+  function renderBlindReadout(step) {
+    if (!step || !blindDigitsEl) return;
+    fillDigits(blindDigitsEl, step);
+    blindTotalEl.textContent = String(step.total);
+    blindRemEl.textContent = step.total + ' mod ' + step.modulus + ' = ' + step.remainder;
+    fillVerdict(blindVerdictEl, step);
+    blindExplEl.textContent = step.reason;
+    blindDescEl.textContent = step.description;
+  }
+
+  function buildBlindStatic(steps) {
+    if (!blindStaticListEl) return;
+    blindStaticListEl.innerHTML = '';
+    steps.forEach(function (step) {
+      const fig = document.createElement('figure');
+      fig.className = 'static-fig';
+      const title = document.createElement('h3');
+      title.className = 'static-fig-title';
+      title.textContent = step.title;
+
+      const blocks = document.createElement('div');
+      blocks.className = 'fallback-blocks';
+      blocks.setAttribute('aria-hidden', 'true');
+      const hits = new Set(step.positions);
+      const cls = step.valid ? 'is-slipped' : 'is-caught';
+      for (let i = 0; i < step.mutated.length; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'fb-block' + (hits.has(i) ? ' ' + cls : '');
+        cell.textContent = step.mutated[i];
+        blocks.appendChild(cell);
+      }
+      const gate = document.createElement('div');
+      gate.className = 'fb-gate ' + cls;
+      gate.textContent = step.valid ? '\u25A1 Slipped' : '\u25A0 Caught';
+      blocks.appendChild(gate);
+
+      const grid = document.createElement('div');
+      grid.className = 'blind-readout';
+      const cells = [
+        ['Mutated digits', function (el) { fillDigits(el, step); }],
+        ['Weighted total', function (el) { el.textContent = String(step.total); }],
+        ['Remainder', function (el) { el.textContent = step.total + ' mod ' + step.modulus + ' = ' + step.remainder; }],
+        ['Gate verdict', function (el) { fillVerdict(el, step); }]
+      ];
+      cells.forEach(function (c) {
+        const cell = document.createElement('div');
+        cell.className = 'readout-cell';
+        const lab = document.createElement('div');
+        lab.className = 'readout-label';
+        lab.textContent = c[0];
+        const val = document.createElement('div');
+        val.className = 'readout-val' + (c[0] === 'Mutated digits' ? ' is-digits' : '');
+        c[1](val);
+        cell.append(lab, val);
+        grid.appendChild(cell);
+      });
+
+      const foot = document.createElement('figcaption');
+      foot.className = 'readout-foot';
+      const expl = document.createElement('span');
+      expl.textContent = step.reason;
+      const desc = document.createElement('span');
+      desc.className = 'fig-caption';
+      desc.textContent = step.description;
+      foot.append(expl, desc);
+
+      fig.append(title, blocks, grid, foot);
+      blindStaticListEl.appendChild(fig);
+    });
+  }
+
   function buildBlindButtons(steps) {
     if (!blindStepBarEl) return;
     blindStepBarEl.innerHTML = '';
+    if (blindTitlesEl) blindTitlesEl.innerHTML = '';
+
     steps.forEach(function (step, idx) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'blind-step-btn' + (idx === 0 ? ' active' : '') + (step.valid ? ' is-slipped' : '');
-      btn.setAttribute('role', 'tab');
-      btn.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
-      btn.textContent = step.title;
+      const btn = buildSwitchItem(step.title, idx, idx === 0);
+      btn.classList.add('blind-step-btn');
       btn.addEventListener('click', function () {
-        manualStepOverride = idx;
-        applyBlindStep(idx, 1);
-        if (blindTrackEl && window.innerWidth >= 860 && !reducedMotion) {
-          const totalTravel = Math.max(1, blindTrackEl.offsetHeight - window.innerHeight);
-          const count = Math.max(1, blindSteps.length);
-          const targetY = blindTrackEl.offsetTop + ((idx + 0.72) / count) * totalTravel;
-          window.scrollTo({ top: targetY, behavior: 'smooth' });
-        }
+        if (blindPin) blindPin.jumpTo(idx);
+        else applyBlindStep(idx, 1);
       });
       blindStepBarEl.appendChild(btn);
+
+      const parts = splitStepTitle(step.title);
+      if (blindTitlesEl) blindTitlesEl.appendChild(buildTitleEl(parts.letter, parts.text));
     });
-    wireTablistArrows(blindStepBarEl, '.blind-step-btn');
+    wireTablistArrows(blindStepBarEl, '.switch-item');
+
+    // runtime-bound copy in the intro
+    document.querySelectorAll('[data-bind="blind-base"]').forEach(function (el) { el.textContent = steps[0].baseNumber; });
+    document.querySelectorAll('[data-bind="blind-count"]').forEach(function (el) { el.textContent = String(steps.length); });
+
+    buildBlindStatic(steps);
+    if (!isPinMode() && blindStaticEl) {
+      blindStaticEl.hidden = false;
+      if (blindTrackEl) blindTrackEl.hidden = true;
+    }
+
+    blindPin = createPin(blindTrackEl, steps.length, function (idx, local) {
+      applyBlindStep(idx, local);
+    });
   }
 
   function applyBlindStep(stepIdx, localProgress) {
@@ -271,13 +468,10 @@
     if (lastRenderedStep !== stepIdx) {
       lastRenderedStep = stepIdx;
       renderBlindReadout(step);
+      setPanelTitles(blindTitlesEl, stepIdx);
+      setPinCounter(blindSectionEl, stepIdx, blindSteps.length);
+      setSwitchActive(blindStepBarEl, '.switch-item', stepIdx);
       if (audio) audio.ping(step.motion === 'swap' ? 'swap' : (step.valid ? 'slipped' : 'caught'));
-      const btns = blindStepBarEl ? blindStepBarEl.querySelectorAll('.blind-step-btn') : [];
-      btns.forEach(function (b, i) {
-        const active = i === stepIdx;
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-selected', active ? 'true' : 'false');
-      });
     }
   }
 
@@ -746,6 +940,7 @@
           initMachines(machineData);
           initMethod(methodReport);
           if (motion) motion.observeReveals(document);
+          updateScroll();
         }
       }
     ];
@@ -796,25 +991,15 @@
     }
     updateGlance();
 
-    if (blindTrackEl && blindSteps.length >= 4 && window.innerWidth >= 860 && !reducedMotion) {
-      const rect = blindTrackEl.getBoundingClientRect();
-      const totalTravel = Math.max(1, blindTrackEl.offsetHeight - window.innerHeight);
-      const traveled = Math.max(0, Math.min(totalTravel, -rect.top));
-
-      if (traveled > 0 && traveled < totalTravel) {
-        manualStepOverride = null;
-      }
-
-      if (manualStepOverride === null) {
-        const count = blindSteps.length;
-        const norm = traveled / totalTravel;
-        const scaled = norm * count;
-        const stepIdx = Math.min(count - 1, Math.floor(scaled));
-        const localProgress = stepIdx === count - 1 && norm >= 0.99 ? 1 : Math.min(1, (scaled - stepIdx) * 1.45);
-        applyBlindStep(stepIdx, localProgress);
-      }
-    }
+    if (blindPin) blindPin.update();
   }
+
+  window.addEventListener('resize', function () {
+    if (!scrollQueued) {
+      scrollQueued = true;
+      window.requestAnimationFrame(updateScroll);
+    }
+  });
 
   window.addEventListener('scroll', function () {
     if (!scrollQueued) {

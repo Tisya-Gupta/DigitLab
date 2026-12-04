@@ -437,3 +437,30 @@ test('Four schemes at a glance: flying cards section precedes #four-schemes and 
     assert.ok(s.usedFor && s.summary, `${s.id} lacks usedFor/summary`);
   }
 });
+
+test('Blind spots: pinned 4-panel switch section with right-edge switch-nav, live readouts and static fallback', () => {
+  const index = readPage('index.html');
+  const ids = idsOf(index);
+  for (const id of ['blind-spots', 'blind-scroll-track', 'blind-step-bar', 'blind-spots-stage', 'blind-digits',
+    'blind-total', 'blind-remainder', 'blind-verdict', 'blind-explanation', 'blind-mutation-desc',
+    'blind-panel-titles', 'blind-static', 'blind-static-list']) {
+    assert.ok(ids.has(id), `Missing id="${id}" in index.html`);
+  }
+  assert.match(index, /class="pin-track blind-scroll-track" id="blind-scroll-track"/);
+  assert.match(index, /class="switch-nav blind-step-bar" id="blind-step-bar" role="tablist"/);
+  assert.match(index, /id="blind-total" aria-live="polite"/);
+  assert.match(index, /id="blind-verdict" aria-live="polite"/);
+  // no hand-typed specimen in the copy: bound at runtime
+  assert.match(index, /data-bind="blind-base"/);
+  assert.ok(!index.includes('9780131103627'), 'specimen number must be bound at runtime, not typed into index.html');
+
+  // panels come from the data: (a)-(d), and the first four steps match their labels
+  const specimens = require(path.join(ROOT, 'src/landing/specimens.js'));
+  const steps = specimens.buildBlindSpotSteps().slice(0, 4);
+  assert.deepEqual(steps.map((s) => s.title), ['(a) One wrong digit', '(b) Adjacent swap', '(c) Jump swap', '(d) Twin error']);
+  assert.deepEqual(steps.map((s) => s.valid), [false, true, true, true]);
+
+  const js = readPage('src/landing/landing.js');
+  assert.match(js, /buildBlindSpotSteps\(\)\.slice\(0, 4\)/);
+  assert.match(js, /createPin\(blindTrackEl/);
+});

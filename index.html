@@ -116,49 +116,60 @@
       </div>
     </section>
 
-    <!-- 2. Blind spots (Pinned Scroll Scene) -->
-    <section class="band" id="blind-spots" aria-labelledby="blind-spots-heading">
-      <div class="band-head">
-        <div>
-          <span class="band-kicker">01 &middot; Blind Spots</span>
-          <h2 class="band-title" id="blind-spots-heading">Five mistake classes against a 13-digit barcode</h2>
-          <p class="band-copy">
-            Scroll through five real typing mutations on GS1 EAN-13 specimen <code>9780131103627</code>. Each mutation is verified live by <code>ValidatorSchemes.verify()</code>. Phonetic pairs use configured <code>-teen/-ty</code> substitutions, not universal speech rules.
+    <!-- 2. Blind spots (Fig. 2): pinned switch section, one panel per buildBlindSpotSteps() step -->
+    <section class="pin-section blind" id="blind-spots" aria-labelledby="blind-spots-heading">
+      <div class="section pin-intro">
+        <div class="section-inner">
+          <span class="band-kicker" data-fade>01 &middot; Blind spots</span>
+          <h2 class="display-title" id="blind-spots-heading" data-reveal="lines">Where a check digit goes blind</h2>
+          <p class="band-copy" data-fade>
+            Scroll through <span data-bind="blind-count">the</span> real typing mutations of the GS1 EAN-13 specimen <code data-bind="blind-base">&hellip;</code>. Each one is found by the simulator and verified live by <code>ValidatorSchemes.verify()</code>; the gate lights cyan when the mistake is caught and amber when it slips through.
           </p>
+          <p class="fig-caption pin-fig" data-fade>Fig. 2 &mdash; Pinned 13-block verification gate</p>
         </div>
-        <span class="fig-caption">Fig. 2 — Pinned 13-block verification gate</span>
       </div>
 
-      <div class="blind-scroll-track" id="blind-scroll-track">
-        <div class="blind-sticky">
-          <div class="blind-step-bar" id="blind-step-bar" role="tablist" aria-label="Mistake class steps"></div>
+      <div class="pin-track blind-scroll-track" id="blind-scroll-track">
+        <div class="pin-sticky blind-sticky">
+          <div class="pin-stage blind-canvas-wrap" id="blind-spots-stage" role="img" aria-label="Digit blocks of the specimen passing through a verification gate; the active mutation and verdict are given in the readout below"></div>
 
-          <div class="blind-canvas-wrap" id="blind-spots-stage" role="img" aria-label="13 floating digit blocks passing through a verification gate"></div>
-
-          <div class="blind-readout" aria-live="polite">
-            <div class="readout-cell">
-              <div class="readout-label">Mutated digits</div>
-              <div class="readout-val" id="blind-digits">—</div>
-            </div>
-            <div class="readout-cell">
-              <div class="readout-label">Weighted total</div>
-              <div class="readout-val" id="blind-total">—</div>
-            </div>
-            <div class="readout-cell">
-              <div class="readout-label">Remainder</div>
-              <div class="readout-val" id="blind-remainder">—</div>
-            </div>
-            <div class="readout-cell">
-              <div class="readout-label">Gate verdict</div>
-              <div class="readout-val" id="blind-verdict">—</div>
-            </div>
+          <div class="pin-head">
+            <span class="label pin-counter" aria-hidden="true"><span class="pin-counter-now" data-pin-now>01</span> / <span data-pin-total>04</span></span>
+            <div class="pin-titles" id="blind-panel-titles" aria-hidden="true"></div>
           </div>
 
-          <div class="readout-foot">
-            <span id="blind-explanation">—</span>
-            <span class="fig-caption" id="blind-mutation-desc">—</span>
+          <div class="switch-nav blind-step-bar" id="blind-step-bar" role="tablist" aria-label="Mistake class steps" aria-orientation="vertical"></div>
+
+          <div class="pin-readout">
+            <div class="blind-readout">
+              <div class="readout-cell readout-cell-digits">
+                <div class="readout-label">Mutated digits</div>
+                <div class="readout-val is-digits" id="blind-digits">&mdash;</div>
+              </div>
+              <div class="readout-cell">
+                <div class="readout-label">Weighted total</div>
+                <div class="readout-val" id="blind-total" aria-live="polite">&mdash;</div>
+              </div>
+              <div class="readout-cell">
+                <div class="readout-label">Remainder</div>
+                <div class="readout-val" id="blind-remainder">&mdash;</div>
+              </div>
+              <div class="readout-cell">
+                <div class="readout-label">Gate verdict</div>
+                <div class="readout-val" id="blind-verdict" aria-live="polite">&mdash;</div>
+              </div>
+            </div>
+            <div class="readout-foot">
+              <span id="blind-explanation">&mdash;</span>
+              <span class="fig-caption" id="blind-mutation-desc">&mdash;</span>
+            </div>
           </div>
         </div>
+      </div>
+
+      <!-- Reduced motion: the pinned panels become stacked static figures -->
+      <div class="section pin-static" id="blind-static" hidden>
+        <div class="section-inner pin-static-list" id="blind-static-list"></div>
       </div>
     </section>
 

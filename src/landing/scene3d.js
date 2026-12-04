@@ -489,6 +489,20 @@
           camera,
           setStepState,
           update(t) {
+            // Fit the 13 blocks + gate into ~78% of the view width and keep the row
+            // left of the right-edge switch-nav on wide screens.
+            const rowMin = startX - 0.6;
+            const rowMax = gateX + 0.4;
+            const rowCenter = (rowMin + rowMax) / 2;
+            const navShift = camera.aspect > 1.2 ? 1.6 : 0;
+            const halfW = (rowMax - rowMin) / 2 / 0.78 + navShift;
+            const fitZ = halfW / (Math.tan((camera.fov * Math.PI) / 360) * camera.aspect);
+            const camZ = Math.max(16.5, fitZ);
+            if (Math.abs(camera.position.z - camZ) > 0.01 || camera.position.x !== rowCenter + navShift) {
+              camera.position.set(rowCenter + navShift, 1.15 * (camZ / 16.5), camZ);
+              camera.lookAt(rowCenter + navShift, 0, 0);
+            }
+
             const step = steps[animState.stepIndex];
             const p = easeInOut(animState.progress);
             const hitSet = new Set(step.positions);
