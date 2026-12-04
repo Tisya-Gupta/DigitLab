@@ -10,292 +10,412 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
-  <!-- 0. Real-work Preloader -->
-  <div class="preloader" id="preloader" role="status" aria-live="polite">
-    <div class="preloader-box">
-      <div class="preloader-top">
-        <span class="preloader-label">Calibrating the lab</span>
+  <!-- 0. Real-work preloader: ring gauge, real task status, giant wordmark, enter choice -->
+  <div class="preloader" id="preloader">
+    <div class="preloader-center">
+      <div class="preloader-ring" role="progressbar" aria-label="Calibrating the lab" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <svg class="ring-svg" viewBox="0 0 148 148" aria-hidden="true" focusable="false">
+          <circle class="ring-track" cx="74" cy="74" r="73"></circle>
+          <circle class="ring-fill" id="preloader-bar-fill" cx="74" cy="74" r="73" pathLength="100"></circle>
+        </svg>
         <span class="preloader-pct" id="preloader-pct">0%</span>
       </div>
-      <div class="preloader-bar" aria-hidden="true">
-        <div class="preloader-bar-fill" id="preloader-bar-fill"></div>
+      <p class="preloader-label" aria-hidden="true"><span>Calibrating</span><span>the lab</span></p>
+      <p class="preloader-status" id="preloader-status" aria-live="polite">Initializing modules&hellip;</p>
+
+      <div class="preloader-enter" id="preloader-enter-wrap" hidden>
+        <button type="button" class="enter-orb" id="preloader-enter-orb" tabindex="-1" aria-hidden="true">
+          <span class="enter-orb-arrow">&#8599;</span>
+        </button>
+        <div class="enter-choices" role="group" aria-label="Enter the lab">
+          <button type="button" class="enter-choice" id="preloader-enter">Enter</button>
+          <span class="enter-sep" aria-hidden="true">/</span>
+          <button type="button" class="enter-choice" id="preloader-enter-sound">Enter with sound</button>
+        </div>
       </div>
-      <p class="preloader-status" id="preloader-status">Initializing modules...</p>
     </div>
+    <div class="preloader-wordmark" aria-hidden="true">CHECK-DIGIT</div>
+    <!-- 1px outer outline for the live-text wordmark without tracing the variable font's overlapping contours -->
+    <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <filter id="wordmark-outline" x="-2%" y="-10%" width="104%" height="120%" color-interpolation-filters="sRGB">
+        <feMorphology in="SourceAlpha" operator="dilate" radius="1" result="grown"></feMorphology>
+        <feComposite in="grown" in2="SourceAlpha" operator="out" result="ring"></feComposite>
+        <feFlood flood-color="#e6f1f4" flood-opacity="0.24" result="lineColor"></feFlood>
+        <feComposite in="lineColor" in2="ring" operator="in" result="outline"></feComposite>
+        <feFlood flood-color="#e6f1f4" flood-opacity="0.06" result="fillColor"></feFlood>
+        <feComposite in="fillColor" in2="SourceAlpha" operator="in" result="fill"></feComposite>
+        <feMerge><feMergeNode in="fill"></feMergeNode><feMergeNode in="outline"></feMergeNode></feMerge>
+      </filter>
+    </svg>
   </div>
 
-  <!-- Sticky Navigation + 1px Scroll Progress -->
+  <!-- Fixed chrome: 1px inset frame, top mark + anchors, progress line, audio dock -->
+  <div class="site-frame" aria-hidden="true"></div>
+
   <header class="top-nav" id="top-nav">
+    <div class="scroll-progress" aria-hidden="true">
+      <div class="scroll-progress-fill" id="scroll-progress-fill"></div>
+    </div>
     <div class="nav-inner">
       <a class="brand-link" href="#hero">
         <span class="brand-tick" aria-hidden="true"></span>
         Check-Digit Lab
       </a>
-      <nav class="nav-links" aria-label="Sections">
-        <a class="nav-link active" href="#hero">Overview</a>
-        <a class="nav-link" href="#blind-spots">Blind spots</a>
-        <a class="nav-link" href="#counters">Rates</a>
-        <a class="nav-link" href="#four-schemes">Four schemes</a>
-        <a class="nav-link" href="#method">Method</a>
-      </nav>
-      <div class="nav-actions">
-        <button type="button" class="nav-btn" id="audio-toggle" aria-pressed="false">Audio: OFF</button>
-        <a class="nav-btn nav-btn-primary" href="lab.html" data-transition>Open lab</a>
+      <div class="nav-right">
+        <nav class="nav-links" id="nav-links" aria-label="Sections">
+          <a class="nav-link active" href="#hero">Overview</a>
+          <a class="nav-link" href="#blind-spots">Blind spots</a>
+          <a class="nav-link" href="#counters">Rates</a>
+          <a class="nav-link" href="#four-schemes">Four schemes</a>
+          <a class="nav-link" href="#method">Method</a>
+        </nav>
+        <div class="nav-actions">
+          <button type="button" class="nav-btn nav-menu-btn" id="nav-menu-btn" aria-expanded="false" aria-controls="nav-links">Menu</button>
+          <a class="nav-btn nav-btn-primary" href="lab.html" data-transition>Open lab <span class="arrow" aria-hidden="true">&#8599;</span></a>
+        </div>
       </div>
-    </div>
-    <div class="scroll-progress" aria-hidden="true">
-      <div class="scroll-progress-fill" id="scroll-progress-fill"></div>
     </div>
   </header>
 
+  <div class="audio-dock">
+    <button type="button" class="audio-toggle" id="audio-toggle" aria-pressed="false" aria-describedby="audio-hint">
+      <span class="audio-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="audio-label" id="audio-label">Audio: OFF</span>
+    </button>
+    <span class="audio-hint" id="audio-hint">Better with headphones</span>
+  </div>
+
   <main class="landing-main" id="main-content">
-    <!-- 1. Hero -->
-    <section class="band hero-band" id="hero" aria-labelledby="hero-heading">
-      <div>
-        <span class="band-kicker">Check-Digit Lab &middot; Error Detection Study</span>
-        <h1 class="hero-title" id="hero-heading">What does a check digit miss?</h1>
-        <p class="hero-lead">
-          Barcodes, payment cards, book ISBNs, and national IDs end with a single digit computed from the rest. It blocks most typing mistakes before a database lookup, yet specific digit swaps pass unchanged.
-        </p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#blind-spots">Inspect blind spots</a>
-          <a class="btn btn-ghost" href="lab.html" data-transition>Open the lab</a>
-        </div>
-        <div class="hero-legend">
-          <span class="legend-item"><span class="cue-caught" aria-hidden="true"></span> Cyan = Caught</span>
-          <span class="legend-item"><span class="cue-slipped" aria-hidden="true"></span> Amber = Slipped</span>
-        </div>
-      </div>
+    <!-- 1. Hero: full-bleed lattice, word-by-word statement -->
+    <section class="hero" id="hero" aria-labelledby="hero-heading">
+      <div class="hero-stage" id="hero-stage" role="img" aria-label="Point lattice of sampled 13-digit numbers; valid check-digit numbers are drawn in cyan" aria-describedby="hero-stage-desc"></div>
+      <p class="sr-only" id="hero-stage-desc">Computing the sampled number space&hellip;</p>
+      <div class="hero-scrim" aria-hidden="true"></div>
 
-      <figure class="stage-frame" aria-label="3D lattice of sampled 13-digit numbers">
-        <div class="stage-canvas-wrap" id="hero-stage" role="img" aria-label="Point lattice showing valid check-digit numbers in cyan within a sampled number space"></div>
-        <figcaption class="stage-meta">
-          <span>Fig. 1 — Illustrative sample of the number space.</span>
-          <span class="mono" id="hero-renderer-mode">WebGL</span>
-        </figcaption>
-      </figure>
-    </section>
-
-    <!-- 2. Blind spots (Pinned Scroll Scene) -->
-    <section class="band" id="blind-spots" aria-labelledby="blind-spots-heading">
-      <div class="band-head">
-        <div>
-          <span class="band-kicker">01 &middot; Blind Spots</span>
-          <h2 class="band-title" id="blind-spots-heading">Five mistake classes against a 13-digit barcode</h2>
-          <p class="band-copy">
-            Scroll through five real typing mutations on GS1 EAN-13 specimen <code>9780131103627</code>. Each mutation is verified live by <code>ValidatorSchemes.verify()</code>. Phonetic pairs use configured <code>-teen/-ty</code> substitutions, not universal speech rules.
+      <div class="hero-content">
+        <span class="band-kicker" data-fade>Check-Digit Lab &middot; Error detection study</span>
+        <h1 class="hero-title" id="hero-heading" data-reveal="words" data-reveal-manual>What does a check digit miss?</h1>
+        <div class="hero-foot">
+          <p class="hero-lead" data-fade>
+            Barcodes, payment cards, book ISBNs and national IDs end with a single digit computed from the rest. It blocks most typing mistakes before a database lookup, yet specific digit swaps pass unchanged.
           </p>
+          <div class="hero-actions" data-fade>
+            <a class="btn btn-primary" href="#blind-spots">Inspect blind spots <span class="arrow" aria-hidden="true">&#8600;</span></a>
+            <a class="btn btn-ghost" href="lab.html" data-transition>Open the lab <span class="arrow" aria-hidden="true">&#8599;</span></a>
+          </div>
+          <div class="hero-legend" data-fade>
+            <span class="legend-item"><span class="cue-caught" aria-hidden="true"></span> Caught</span>
+            <span class="legend-item"><span class="cue-slipped" aria-hidden="true"></span> Slipped</span>
+          </div>
         </div>
-        <span class="fig-caption">Fig. 2 — Pinned 13-block verification gate</span>
       </div>
 
-      <div class="blind-scroll-track" id="blind-scroll-track">
-        <div class="blind-sticky">
-          <div class="blind-step-bar" id="blind-step-bar" role="tablist" aria-label="Mistake class steps"></div>
-
-          <div class="blind-canvas-wrap" id="blind-spots-stage" role="img" aria-label="13 floating digit blocks passing through a verification gate"></div>
-
-          <div class="blind-readout" aria-live="polite">
-            <div class="readout-cell">
-              <div class="readout-label">Mutated digits</div>
-              <div class="readout-val" id="blind-digits">—</div>
-            </div>
-            <div class="readout-cell">
-              <div class="readout-label">Weighted total</div>
-              <div class="readout-val" id="blind-total">—</div>
-            </div>
-            <div class="readout-cell">
-              <div class="readout-label">Remainder</div>
-              <div class="readout-val" id="blind-remainder">—</div>
-            </div>
-            <div class="readout-cell">
-              <div class="readout-label">Gate verdict</div>
-              <div class="readout-val" id="blind-verdict">—</div>
-            </div>
-          </div>
-
-          <div class="readout-foot">
-            <span id="blind-explanation">—</span>
-            <span class="fig-caption" id="blind-mutation-desc">—</span>
-          </div>
-        </div>
+      <div class="hero-meta" data-fade>
+        <span class="fig-caption">Fig. 1 &mdash; Sampled number space</span>
+        <span class="fig-caption" id="hero-renderer-mode">WebGL</span>
       </div>
     </section>
 
-    <!-- 3. Runtime Counters -->
-    <section class="band" id="counters" aria-labelledby="counters-heading">
-      <div class="band-head">
-        <div>
-          <span class="band-kicker">02 &middot; Measured Catch Rates</span>
-          <h2 class="band-title" id="counters-heading">Computed at runtime on reference specimens</h2>
-          <p class="band-copy">
-            Every rate below is measured by running <code>ValidatorSimulator.simulateErrors()</code> in your browser before the page opens.
+    <!-- 2. Blind spots (Fig. 2): pinned switch section, one panel per buildBlindSpotSteps() step -->
+    <section class="pin-section blind" id="blind-spots" aria-labelledby="blind-spots-heading">
+      <div class="section pin-intro">
+        <div class="section-inner">
+          <span class="band-kicker" data-fade>01 &middot; Blind spots</span>
+          <h2 class="display-title" id="blind-spots-heading" data-reveal="lines">Where a check digit goes blind</h2>
+          <p class="band-copy" data-fade>
+            Scroll through <span data-bind="blind-count">the</span> real typing mutations of the GS1 EAN-13 specimen <code data-bind="blind-base">&hellip;</code>. Each one is found by the simulator and verified live by <code>ValidatorSchemes.verify()</code>; the gate lights cyan when the mistake is caught and amber when it slips through.
           </p>
+          <p class="fig-caption pin-fig" data-fade>Fig. 2 &mdash; Pinned 13-block verification gate</p>
         </div>
-        <span class="fig-caption">Fig. 3 — Empirical catch rates by mistake class</span>
       </div>
 
-      <div class="ambient-stage" id="counters-stage" aria-hidden="true"></div>
-      <div class="counters-grid" id="counters-grid">
-        <article class="counter-card">
-          <div class="counter-label">Single-digit substitution</div>
-          <div class="counter-value" id="cnt-single">0.0%</div>
-          <div class="counter-axis" aria-hidden="true">
-            <div class="counter-axis-fill" id="bar-single"></div>
-          </div>
-          <div class="counter-ticks" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
-          <p class="counter-specimen" id="spec-single">—</p>
-        </article>
+      <div class="pin-track blind-scroll-track" id="blind-scroll-track">
+        <div class="pin-sticky blind-sticky">
+          <div class="pin-stage blind-canvas-wrap" id="blind-spots-stage" role="img" aria-label="Digit blocks of the specimen passing through a verification gate; the active mutation and verdict are given in the readout below"></div>
 
-        <article class="counter-card">
-          <div class="counter-label">GS1 adjacent swap</div>
-          <div class="counter-value is-amber" id="cnt-gs1-adj">0.0%</div>
-          <div class="counter-axis" aria-hidden="true">
-            <div class="counter-axis-fill is-amber" id="bar-gs1-adj"></div>
+          <div class="pin-head">
+            <span class="label pin-counter" aria-hidden="true"><span class="pin-counter-now" data-pin-now>01</span> / <span data-pin-total>04</span></span>
+            <div class="pin-titles" id="blind-panel-titles" aria-hidden="true"></div>
           </div>
-          <div class="counter-ticks" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
-          <p class="counter-specimen" id="spec-gs1-adj">—</p>
-        </article>
 
-        <article class="counter-card">
-          <div class="counter-label">Verhoeff adjacent swap</div>
-          <div class="counter-value" id="cnt-verhoeff-adj">0.0%</div>
-          <div class="counter-axis" aria-hidden="true">
-            <div class="counter-axis-fill" id="bar-verhoeff-adj"></div>
+          <div class="switch-nav blind-step-bar" id="blind-step-bar" role="tablist" aria-label="Mistake class steps" aria-orientation="vertical"></div>
+
+          <div class="pin-readout">
+            <div class="blind-readout">
+              <div class="readout-cell readout-cell-digits">
+                <div class="readout-label">Mutated digits</div>
+                <div class="readout-val is-digits" id="blind-digits">&mdash;</div>
+              </div>
+              <div class="readout-cell">
+                <div class="readout-label">Weighted total</div>
+                <div class="readout-val" id="blind-total" aria-live="polite">&mdash;</div>
+              </div>
+              <div class="readout-cell">
+                <div class="readout-label">Remainder</div>
+                <div class="readout-val" id="blind-remainder">&mdash;</div>
+              </div>
+              <div class="readout-cell">
+                <div class="readout-label">Gate verdict</div>
+                <div class="readout-val" id="blind-verdict" aria-live="polite">&mdash;</div>
+              </div>
+            </div>
+            <div class="readout-foot">
+              <span id="blind-explanation">&mdash;</span>
+              <span class="fig-caption" id="blind-mutation-desc">&mdash;</span>
+            </div>
           </div>
-          <div class="counter-ticks" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
-          <p class="counter-specimen" id="spec-verhoeff-adj">—</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- 4. Four Schemes ("Inside the Machine") -->
-    <section class="band" id="four-schemes" aria-labelledby="four-schemes-heading">
-      <div class="band-head">
-        <div>
-          <span class="band-kicker">03 &middot; Four Schemes</span>
-          <h2 class="band-title" id="four-schemes-heading">Inside the check-digit machines</h2>
-          <p class="band-copy">
-            Step through the live calculation trace returned by <code>ValidatorSchemes.verify()</code> for each standard.
-          </p>
         </div>
-        <span class="fig-caption">Fig. 4 — Digit-by-digit pipeline</span>
       </div>
 
-      <div class="machine-shell" id="machine-shell">
-        <div class="machine-tabs" id="machine-tabs" role="tablist" aria-label="Scheme stations"></div>
-
-        <div class="machine-controls">
-          <div class="btn-group">
-            <button type="button" class="btn btn-primary btn-sm" id="machine-play">Play</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="machine-pause">Pause</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="machine-prev">Back</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="machine-step">Step</button>
-          </div>
-          <div class="machine-speed" id="machine-speed-group" role="group" aria-label="Playback speed">
-            <span class="fig-caption">Speed</span>
-            <button type="button" class="pill-speed" data-speed="0.5">0.5&times;</button>
-            <button type="button" class="pill-speed active" data-speed="1">1&times;</button>
-            <button type="button" class="pill-speed" data-speed="2">2&times;</button>
-          </div>
-          <div class="fig-caption" id="machine-specimen-label">—</div>
-        </div>
-
-        <div class="ambient-stage ambient-stage-sm" id="machine-stage" aria-hidden="true"></div>
-        <div class="machine-track" id="machine-track" aria-live="polite"></div>
-
-        <div class="machine-pipeline" id="machine-pipeline" role="tabpanel">
-          <div class="pipe-node">
-            <div class="readout-label">Active digit</div>
-            <div class="pipe-val" id="pipe-digit">—</div>
-          </div>
-          <div class="pipe-connector" aria-hidden="true"><span class="pipe-dot"></span></div>
-          <div class="pipe-node">
-            <div class="readout-label" id="pipe-gate-label">Weight gate</div>
-            <div class="pipe-val is-caught" id="pipe-gate">—</div>
-          </div>
-          <div class="pipe-connector" aria-hidden="true"><span class="pipe-dot"></span></div>
-          <div class="pipe-node">
-            <div class="readout-label" id="pipe-contrib-label">Contribution</div>
-            <div class="pipe-val" id="pipe-contrib">—</div>
-          </div>
-          <div class="pipe-connector" aria-hidden="true"><span class="pipe-dot"></span></div>
-          <div class="pipe-node">
-            <div class="readout-label" id="pipe-total-label">Running total</div>
-            <div class="pipe-val" id="pipe-total">—</div>
-          </div>
-          <div class="pipe-connector" aria-hidden="true"><span class="pipe-dot"></span></div>
-          <div class="pipe-node">
-            <div class="readout-label">Mod gate</div>
-            <div class="pipe-val is-caught" id="pipe-mod">—</div>
-          </div>
-        </div>
+      <!-- Reduced motion: the pinned panels become stacked static figures -->
+      <div class="section pin-static" id="blind-static" hidden>
+        <div class="section-inner pin-static-list" id="blind-static-list"></div>
       </div>
     </section>
 
-    <!-- 5. Method & Comparison -->
-    <section class="band" id="method" aria-labelledby="method-heading">
-      <div class="band-head">
-        <div>
-          <span class="band-kicker">04 &middot; Method</span>
-          <h2 class="band-title" id="method-heading">Exhaustive mutation testing</h2>
-          <p class="band-copy">
+    <!-- 3. Measured catch rates (Fig. 3): title, subtitle, three method notes, three ring-gauge cards -->
+    <section class="section counters" id="counters" aria-labelledby="counters-heading">
+      <div class="counters-ambient" id="counters-stage" aria-hidden="true"></div>
+      <div class="section-inner">
+        <header class="perf-head">
+          <span class="band-kicker" data-fade>02 &middot; Measured catch rates</span>
+          <h2 class="display-title" id="counters-heading" data-reveal="lines">Computed at runtime on reference specimens</h2>
+          <p class="band-copy" data-fade>Every rate below is measured by <code>ValidatorSimulator.simulateErrors()</code> in your browser while the preloader runs.</p>
+        </header>
+
+        <div class="perf-notes">
+          <div class="perf-note" data-fade>
+            <span class="label">Enumerate</span>
+            <p>Each reference specimen is mutated exhaustively: every wrong digit, every adjacent and jump swap, every twin pair.</p>
+          </div>
+          <div class="perf-note" data-fade data-fade-delay="90">
+            <span class="label">Verify</span>
+            <p>Every mutation goes back through the real <code>ValidatorSchemes.verify()</code>. A mismatch means the check digit caught it.</p>
+          </div>
+          <div class="perf-note" data-fade data-fade-delay="180">
+            <span class="label">Count</span>
+            <p>The rate is caught over tested. Nothing here is typed in by hand; reload the page and it is recomputed.</p>
+          </div>
+        </div>
+
+        <div class="stat-grid" id="counters-grid">
+        <article class="stat-card" data-fade>
+          <div class="stat-ring" aria-hidden="true">
+            <svg class="stat-ring-svg" viewBox="0 0 76 76" focusable="false">
+              <circle class="stat-ring-track" cx="38" cy="38" r="37"></circle>
+              <circle class="stat-ring-rest" cx="38" cy="38" r="37" pathLength="100"></circle>
+              <circle class="stat-ring-caught" id="bar-single" cx="38" cy="38" r="37" pathLength="100"></circle>
+            </svg>
+            <span class="stat-ring-kicker">All schemes</span>
+          </div>
+          <div class="stat-value" id="cnt-single">0.0%</div>
+          <hr class="stat-rule">
+          <h3 class="stat-title">Single-digit substitution</h3>
+          <p class="stat-desc" id="spec-single">&mdash;</p>
+          <p class="stat-split" data-split-for="single"></p>
+        </article>
+        <article class="stat-card" data-fade>
+          <div class="stat-ring" aria-hidden="true">
+            <svg class="stat-ring-svg" viewBox="0 0 76 76" focusable="false">
+              <circle class="stat-ring-track" cx="38" cy="38" r="37"></circle>
+              <circle class="stat-ring-rest" cx="38" cy="38" r="37" pathLength="100"></circle>
+              <circle class="stat-ring-caught" id="bar-gs1-adj" cx="38" cy="38" r="37" pathLength="100"></circle>
+            </svg>
+            <span class="stat-ring-kicker">GS1 EAN-13</span>
+          </div>
+          <div class="stat-value" id="cnt-gs1-adj">0.0%</div>
+          <hr class="stat-rule">
+          <h3 class="stat-title">GS1 adjacent swap</h3>
+          <p class="stat-desc" id="spec-gs1-adj">&mdash;</p>
+          <p class="stat-split" data-split-for="gs1-adj"></p>
+        </article>
+        <article class="stat-card" data-fade>
+          <div class="stat-ring" aria-hidden="true">
+            <svg class="stat-ring-svg" viewBox="0 0 76 76" focusable="false">
+              <circle class="stat-ring-track" cx="38" cy="38" r="37"></circle>
+              <circle class="stat-ring-rest" cx="38" cy="38" r="37" pathLength="100"></circle>
+              <circle class="stat-ring-caught" id="bar-verhoeff-adj" cx="38" cy="38" r="37" pathLength="100"></circle>
+            </svg>
+            <span class="stat-ring-kicker">Verhoeff</span>
+          </div>
+          <div class="stat-value" id="cnt-verhoeff-adj">0.0%</div>
+          <hr class="stat-rule">
+          <h3 class="stat-title">Verhoeff adjacent swap</h3>
+          <p class="stat-desc" id="spec-verhoeff-adj">&mdash;</p>
+          <p class="stat-split" data-split-for="verhoeff-adj"></p>
+        </article>
+        </div>
+        <p class="fig-caption section-fig">Fig. 3 &mdash; Empirical catch rates by mistake class. <span class="cue-caught" aria-hidden="true"></span> Caught share &middot; <span class="cue-slipped" aria-hidden="true"></span> Slipped share</p>
+      </div>
+    </section>
+
+    <!-- 3b. Four schemes at a glance: flying cards built from ValidatorSchemes.listSchemes() -->
+    <section class="section glance" id="schemes-glance" aria-labelledby="glance-heading">
+      <div class="section-inner">
+        <header class="glance-head">
+          <span class="band-kicker" data-fade>Four schemes at a glance</span>
+          <h2 class="display-title" id="glance-heading" data-reveal="lines">One digit, four different machines</h2>
+        </header>
+        <div class="glance-cards" id="glance-cards" role="list"></div>
+      </div>
+    </section>
+
+    <!-- 4. Four schemes (Fig. 4): pinned switch section, one panel per buildSchemeMachines() entry -->
+    <section class="pin-section machines" id="four-schemes" aria-labelledby="four-schemes-heading">
+      <div class="section pin-intro">
+        <div class="section-inner">
+          <span class="band-kicker" data-fade>03 &middot; Four schemes</span>
+          <h2 class="display-title" id="four-schemes-heading" data-reveal="lines">Inside the check-digit machines</h2>
+          <p class="band-copy" data-fade>Scroll to step through the live calculation trace that <code>ValidatorSchemes.verify()</code> returns for each standard, or take over with the controls.</p>
+          <p class="fig-caption pin-fig" data-fade>Fig. 4 &mdash; Digit-by-digit pipeline</p>
+        </div>
+      </div>
+
+      <div class="pin-track machine-pin" id="machine-pin-track">
+        <div class="pin-sticky machine-shell" id="machine-shell">
+          <div class="pin-stage machine-stage" id="machine-stage" aria-hidden="true"></div>
+
+          <div class="pin-head">
+            <span class="label pin-counter" aria-hidden="true"><span class="pin-counter-now" data-pin-now>01</span> / <span data-pin-total>04</span></span>
+            <div class="pin-titles" id="machine-panel-titles" aria-hidden="true"></div>
+            <p class="machine-specimen mono" id="machine-specimen-label">&mdash;</p>
+          </div>
+
+          <div class="switch-nav machine-tabs" id="machine-tabs" role="tablist" aria-label="Scheme stations" aria-orientation="vertical"></div>
+
+          <div class="machine-body">
+            <div class="machine-track" id="machine-track" aria-live="polite"></div>
+
+            <div class="machine-controls">
+              <div class="btn-group" role="group" aria-label="Playback">
+                <button type="button" class="btn btn-primary btn-sm" id="machine-play">Play</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="machine-pause">Pause</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="machine-prev">Back</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="machine-step">Step</button>
+              </div>
+              <div class="machine-speed" id="machine-speed-group" role="group" aria-label="Playback speed">
+                <span class="label">Speed</span>
+                <button type="button" class="pill-speed" data-speed="0.5" aria-pressed="false">0.5&times;</button>
+                <button type="button" class="pill-speed active" data-speed="1" aria-pressed="true">1&times;</button>
+                <button type="button" class="pill-speed" data-speed="2" aria-pressed="false">2&times;</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pin-readout machine-pipeline" id="machine-pipeline" role="tabpanel" aria-labelledby="four-schemes-heading">
+            <div class="pipe-node">
+              <div class="readout-label">Active digit</div>
+              <div class="pipe-val" id="pipe-digit">&mdash;</div>
+            </div>
+            <div class="pipe-connector" aria-hidden="true"><span class="pipe-dot"></span></div>
+            <div class="pipe-node">
+              <div class="readout-label" id="pipe-gate-label">Weight gate</div>
+              <div class="pipe-val" id="pipe-gate">&mdash;</div>
+            </div>
+            <div class="pipe-connector" aria-hidden="true"><span class="pipe-dot"></span></div>
+            <div class="pipe-node">
+              <div class="readout-label" id="pipe-contrib-label">Contribution</div>
+              <div class="pipe-val" id="pipe-contrib">&mdash;</div>
+            </div>
+            <div class="pipe-connector" aria-hidden="true"><span class="pipe-dot"></span></div>
+            <div class="pipe-node">
+              <div class="readout-label" id="pipe-total-label">Running total</div>
+              <div class="pipe-val" id="pipe-total">&mdash;</div>
+            </div>
+            <div class="pipe-connector" aria-hidden="true"><span class="pipe-dot"></span></div>
+            <div class="pipe-node">
+              <div class="readout-label">Mod gate</div>
+              <div class="pipe-val" id="pipe-mod">&mdash;</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reduced motion: one static figure per scheme (the controls above stay usable, unpinned) -->
+      <div class="section pin-static" id="machine-static" hidden>
+        <div class="section-inner pin-static-list" id="machine-static-list"></div>
+      </div>
+    </section>
+
+    <!-- 5. Method (Fig. 5 + Table 1) -->
+    <section class="section method" id="method" aria-labelledby="method-heading">
+      <div class="section-inner">
+        <header class="method-head">
+          <span class="band-kicker" data-fade>04 &middot; Method</span>
+          <h2 class="display-title" id="method-heading" data-reveal="lines">Exhaustive mutation testing</h2>
+          <p class="band-copy" data-fade>
             Instead of random sampling, the simulator enumerates every possible mistake in each class and verifies each one against the real check-digit function.
           </p>
-        </div>
-        <span class="fig-caption" id="method-fig-caption">Fig. 5 — Exhaustive mutation coverage</span>
-      </div>
+        </header>
 
-      <div class="method-grid">
-        <div class="method-card">
-          <div class="method-card-head">
-            <span>Exhaustive counts per class</span>
-            <span class="fig-caption" id="method-specimen">—</span>
+        <div class="method-grid">
+          <div class="method-card" data-fade>
+            <div class="method-card-head">
+              <span class="label">Fig. 5 &mdash; Exhaustive counts per class</span>
+              <span class="method-card-meta mono" id="method-specimen">&mdash;</span>
+            </div>
+            <div id="method-counts" class="method-counts"></div>
+            <p class="method-legend">
+              <span><span class="cue-caught" aria-hidden="true"></span> Caught</span>
+              <span><span class="cue-slipped" aria-hidden="true"></span> Slipped</span>
+              <span class="method-legend-note">Bar length = share of all mutations tested</span>
+            </p>
           </div>
-          <div id="method-counts" class="method-counts"></div>
-        </div>
 
-        <div class="method-card">
-          <div class="method-card-head">
-            <span>Table 1. Four-scheme comparison on identical 9-digit payload</span>
-            <span class="fig-caption" id="method-payload">—</span>
-          </div>
-          <div class="table-wrap">
-            <table class="method-table">
-              <thead>
-                <tr>
-                  <th>Scheme</th>
-                  <th>Code</th>
-                  <th class="num">Single</th>
-                  <th class="num">Adjacent</th>
-                  <th class="num">Jump</th>
-                  <th class="num">Overall</th>
-                </tr>
-              </thead>
-              <tbody id="method-compare-body"></tbody>
-            </table>
+          <div class="method-card" data-fade data-fade-delay="90">
+            <div class="method-card-head">
+              <span class="label">Table 1 &mdash; Four-scheme comparison on one 9-digit payload</span>
+              <span class="method-card-meta mono" id="method-payload">&mdash;</span>
+            </div>
+            <div class="table-wrap">
+              <table class="method-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Scheme</th>
+                    <th scope="col">Code</th>
+                    <th scope="col" class="num">Single</th>
+                    <th scope="col" class="num">Adjacent</th>
+                    <th scope="col" class="num">Jump</th>
+                    <th scope="col" class="num">Overall</th>
+                  </tr>
+                </thead>
+                <tbody id="method-compare-body"></tbody>
+              </table>
+            </div>
+            <p class="method-legend"><span><span class="cue-caught" aria-hidden="true"></span> Best in column</span></p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 6. CTA -->
-    <section class="band band-cta" id="cta" aria-labelledby="cta-heading">
-      <div class="ambient-stage ambient-stage-cta" id="cta-stage" aria-hidden="true"></div>
-      <div class="band-head">
-        <div>
-          <span class="band-kicker">Interactive Workbench</span>
-          <h2 class="band-title" id="cta-heading">Test your own barcode, card number, or ID</h2>
-          <p class="band-copy">Run step-by-step verification, compute check digits, and inspect every mutation that slips through.</p>
+    <!-- 6. CTA: horizontal track, label + one huge line sliding across, then the lab button -->
+    <section class="cta-section" id="cta" aria-labelledby="cta-heading">
+      <div class="h-track" id="cta-track">
+        <div class="h-sticky">
+          <div class="cta-ambient" id="cta-stage" aria-hidden="true"></div>
+          <span class="label h-label" id="cta-label">Try it</span>
+          <h2 class="h-line" id="cta-heading">Test your own barcode, card number, or ID</h2>
+          <div class="h-foot">
+            <p class="h-copy">Run step-by-step verification, compute check digits, and inspect every mutation that slips through.</p>
+            <a class="btn btn-primary btn-lg" href="lab.html" data-transition>Open the lab <span class="arrow" aria-hidden="true">&#8599;</span></a>
+          </div>
         </div>
-        <a class="btn btn-primary" href="lab.html" data-transition>Open the lab</a>
       </div>
     </section>
   </main>
 
-  <footer class="landing-footer">
-    <span>Check-Digit Lab &middot; Pure client-side verification &amp; exhaustive simulation</span>
-    <span><a href="lab.html" data-transition>Workbench</a> &middot; CLI: <code>node src/cli.js</code></span>
+  <footer class="landing-footer" id="site-footer">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand-link" href="#hero"><span class="brand-tick" aria-hidden="true"></span> Check-Digit Lab</a>
+        <p class="footer-claim">Every number on this site is computed in your browser, from the real check-digit functions.</p>
+      </div>
+      <a class="footer-top-link" href="#hero" id="go-to-top">Back to top <span aria-hidden="true">&#8593;</span></a>
+    </div>
+    <div class="footer-bottom">
+      <span class="label">Built on Luhn &middot; GS1 &middot; ISBN-10 &middot; Verhoeff</span>
+      <span class="label"><a href="lab.html" data-transition>Workbench</a> &middot; CLI <code>node src/cli.js</code></span>
+    </div>
   </footer>
 
   <script src="vendor/three.min.js"></script>
@@ -305,7 +425,9 @@
   <script src="src/landing/scene3d.js"></script>
   <script src="src/landing/fallback2d.js"></script>
   <script src="src/landing/audio.js"></script>
+  <script src="src/landing/motion.js"></script>
   <script src="src/transition.js"></script>
+  <script src="src/chrome.js"></script>
   <script src="src/landing/landing.js"></script>
 </body>
 </html>

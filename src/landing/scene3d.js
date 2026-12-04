@@ -88,6 +88,14 @@
     const THREE = root.THREE;
     if (!THREE) return null;
 
+    // Probe first so a browser without WebGL falls back to 2D quietly
+    try {
+      const probe = document.createElement('canvas');
+      if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) return null;
+    } catch (_) {
+      return null;
+    }
+
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -201,7 +209,6 @@
         const targets = Array.from({ length: 6 }, () => new Float32Array(totalPts * 3));
 
         const cyan = new THREE.Color(0x38bdf8);
-        const amber = new THREE.Color(0xf59e0b);
         const dim = new THREE.Color(0x274754);
 
         const goldenAngle = Math.PI * (3 - Math.sqrt(5));
@@ -210,13 +217,13 @@
         for (let i = 0; i < totalPts; i++) {
           const sample = basePoints[i % basePoints.length];
           const isValid = sample.valid;
-          const isBlind = !isValid && (i % 53 === 0);
 
-          const col = isValid ? cyan : isBlind ? amber : dim;
+          // Only real verify() results are coloured: valid = cyan, everything else dim.
+          const col = isValid ? cyan : dim;
           colors[i * 3] = col.r;
           colors[i * 3 + 1] = col.g;
           colors[i * 3 + 2] = col.b;
-          sizes[i] = isValid ? 1.75 : isBlind ? 1.55 : 0.85;
+          sizes[i] = isValid ? 1.75 : 0.85;
 
           // 0: Fibonacci Sphere
           const tNorm = (i + 0.5) / totalPts;
@@ -278,12 +285,15 @@
 
         const mat = makeParticleShaderMaterial(THREE, maxDpr);
         const cloud = new THREE.Points(geo, mat);
-        scene.add(cloud);
+        // Rig lets the whole structure sit right of the hero statement on wide screens
+        const rig = new THREE.Group();
+        scene.add(rig);
+        rig.add(cloud);
 
         // Coordinate bounding frame + axis ticks
         const boxGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(13.6, 10.2, 13.6));
         const boxLine = new THREE.LineSegments(boxGeo, new THREE.LineBasicMaterial({ color: 0x173844, transparent: true, opacity: 0.65 }));
-        scene.add(boxLine);
+        rig.add(boxLine);
 
         const tickPts = [];
         for (let t = -6; t <= 6; t += 2) {
@@ -292,7 +302,7 @@
         }
         const tickGeo = new THREE.BufferGeometry().setFromPoints(tickPts);
         const tickLine = new THREE.LineSegments(tickGeo, new THREE.LineBasicMaterial({ color: 0x587480 }));
-        scene.add(tickLine);
+        rig.add(tickLine);
 
         // Subtle embedded 3D digit markers belonging to the particle structure
         const digitGroup = new THREE.Group();
@@ -300,7 +310,7 @@
           { d: '9', x: -4.4, y: 2.2, z: 2.4, s: 'base' },
           { d: '7', x: 3.8, y: 2.8, z: -1.8, s: 'caught' },
           { d: '8', x: -2.6, y: -2.4, z: 3.1, s: 'base' },
-          { d: '0', x: 4.2, y: -1.9, z: 2.0, s: 'slipped' }
+          { d: '0', x: 4.2, y: -1.9, z: 2.0, s: 'base' }
         ];
         markerSpec.forEach(function (m) {
           const plane = new THREE.Mesh(
@@ -310,7 +320,7 @@
           plane.position.set(m.x, m.y, m.z);
           digitGroup.add(plane);
         });
-        scene.add(digitGroup);
+        rig.add(digitGroup);
 
         const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
         let scrollMorph = 0;
@@ -332,6 +342,8 @@
             scrollMorph = Math.max(0, Math.min(1, p));
           },
           update(t) {
+            const targetShift = camera.aspect > 1.3 ? Math.min(4.2, (camera.aspect - 1.3) * 5.5) : 0;
+            rig.position.x += (targetShift - rig.position.x) * 0.2;
             pointer.x += (pointer.tx - pointer.x) * 0.06;
             pointer.y += (pointer.ty - pointer.y) * 0.06;
 
@@ -485,6 +497,20 @@
           camera,
           setStepState,
           update(t) {
+            // Fit the 13 blocks + gate into ~78% of the view width and keep the row
+            // left of the right-edge switch-nav on wide screens.
+            const rowMin = startX - 0.6;
+            const rowMax = gateX + 0.4;
+            const rowCenter = (rowMin + rowMax) / 2;
+            const navShift = camera.aspect > 1.2 ? 1.6 : 0;
+            const halfW = (rowMax - rowMin) / 2 / 0.78 + navShift;
+            const fitZ = halfW / (Math.tan((camera.fov * Math.PI) / 360) * camera.aspect);
+            const camZ = Math.max(16.5, fitZ);
+            if (Math.abs(camera.position.z - camZ) > 0.01 || camera.position.x !== rowCenter + navShift) {
+              camera.position.set(rowCenter + navShift, 1.15 * (camZ / 16.5), camZ);
+              camera.lookAt(rowCenter + navShift, 0, 0);
+            }
+
             const step = steps[animState.stepIndex];
             const p = easeInOut(animState.progress);
             const hitSet = new Set(step.positions);
@@ -644,7 +670,8 @@
             pos[i * 3 + 1] = y;
             pos[i * 3 + 2] = z;
 
-            const c = i % 10 === 0 ? cyan : (i % 37 === 0 ? amber : dim);
+            // decorative field: cyan accents only; amber is reserved for real 'slipped' highlights
+            const c = i % 10 === 0 ? cyan : dim;
             col[i * 3] = c.r;
             col[i * 3 + 1] = c.g;
             col[i * 3 + 2] = c.b;

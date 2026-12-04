@@ -23,12 +23,13 @@ const REQUIRED_PATHS = [
   'src/landing/audio.js',
   'src/landing/landing.js',
   'vendor/three.min.js',
-  'vendor/fonts/hanken-400.woff2',
-  'vendor/fonts/hanken-500.woff2',
-  'vendor/fonts/hanken-600.woff2',
-  'vendor/fonts/ibmmono-400.woff2',
-  'vendor/fonts/ibmmono-500.woff2',
-  'vendor/fonts/ibmmono-600.woff2'
+  'src/chrome.js',
+  'src/lab-rings.js',
+  'src/landing/motion.js',
+  'vendor/fonts/hanken-grotesk-var.woff2',
+  'vendor/fonts/jetbrains-mono-var.woff2',
+  'vendor/fonts/OFL-HankenGrotesk.txt',
+  'vendor/fonts/OFL-JetBrainsMono.txt'
 ];
 
 for (const rel of REQUIRED_PATHS) {
