@@ -217,12 +217,15 @@ test('Every DOM id referenced in app.js exists in lab.html', () => {
   for (const id of appIds) {
     assert.ok(htmlIds.has(id), `Missing id="${id}" in lab.html`);
   }
+  for (const id of ['main-content', 'mode-verify-btn', 'mode-compute-btn']) {
+    assert.ok(htmlIds.has(id), `Missing new id="${id}" in lab.html`);
+  }
 });
 
 test('index.html exposes preloader, sticky anchors, 3D stages, audio toggle off by default, and lab.html links', () => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   for (const id of [
-    'preloader', 'preloader-pct', 'scroll-progress-fill', 'audio-toggle',
+    'preloader', 'preloader-pct', 'scroll-progress-fill', 'audio-toggle', 'main-content',
     'hero', 'hero-stage', 'blind-spots', 'blind-spots-stage', 'blind-step-bar',
     'blind-digits', 'blind-total', 'blind-remainder', 'blind-verdict',
     'counters', 'cnt-single', 'cnt-gs1-adj', 'cnt-verhoeff-adj',

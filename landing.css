@@ -795,6 +795,29 @@
   }
 }
 
+@media (max-width: 768px) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+  .blind-step-btn,
+  .machine-tab,
+  .pill-btn,
+  .pill-speed,
+  .audio-toggle,
+  .nav-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .blind-step-btn,
+  .machine-tab {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
 @media (max-width: 520px) {
   .blind-step-bar,
   .blind-readout {

@@ -433,7 +433,7 @@
   }
 
   function initVisualStages(lattice, steps) {
-    const isNarrow = window.innerWidth < 720;
+    const isNarrow = window.innerWidth <= 768;
     const lowPower = navigator.connection && navigator.connection.saveData;
 
     if (!isNarrow && !lowPower && window.LabScene3D && window.THREE) {
