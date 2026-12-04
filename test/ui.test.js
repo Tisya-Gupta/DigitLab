@@ -226,7 +226,7 @@ test('index.html exposes preloader, sticky anchors, 3D stages, audio toggle off 
     'hero', 'hero-stage', 'blind-spots', 'blind-spots-stage', 'blind-step-bar',
     'blind-digits', 'blind-total', 'blind-remainder', 'blind-verdict',
     'counters', 'cnt-single', 'cnt-gs1-adj', 'cnt-verhoeff-adj',
-    'four-schemes', 'machine-tabs', 'machine-play', 'machine-pause', 'machine-step', 'machine-track',
+    'four-schemes', 'machine-tabs', 'machine-play', 'machine-pause', 'machine-step', 'machine-speed-group', 'machine-track',
     'method', 'method-counts', 'method-compare-body', 'cta'
   ]) {
     assert.ok(html.includes(`id="${id}"`), `Missing id="${id}" in index.html`);

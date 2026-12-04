@@ -190,7 +190,7 @@
             <button type="button" class="btn btn-ghost btn-sm" id="machine-pause">Pause</button>
             <button type="button" class="btn btn-ghost btn-sm" id="machine-step">Step</button>
           </div>
-          <div class="machine-speed" role="group" aria-label="Playback speed">
+          <div class="machine-speed" id="machine-speed-group" role="group" aria-label="Playback speed">
             <span class="fig-caption">Speed</span>
             <button type="button" class="pill-speed" data-speed="0.5">0.5&times;</button>
             <button type="button" class="pill-speed active" data-speed="1">1&times;</button>
@@ -201,27 +201,27 @@
 
         <div class="machine-track" id="machine-track" aria-live="polite"></div>
 
-        <div class="machine-pipeline" id="machine-pipeline">
+        <div class="machine-pipeline" id="machine-pipeline" role="tabpanel">
           <div class="pipe-node">
             <div class="readout-label">Active digit</div>
             <div class="pipe-val" id="pipe-digit">—</div>
           </div>
-          <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+          <div class="pipe-connector" aria-hidden="true"><span class="pipe-dot"></span></div>
           <div class="pipe-node">
             <div class="readout-label" id="pipe-gate-label">Weight gate</div>
             <div class="pipe-val is-caught" id="pipe-gate">—</div>
           </div>
-          <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+          <div class="pipe-connector" aria-hidden="true"><span class="pipe-dot"></span></div>
           <div class="pipe-node">
             <div class="readout-label" id="pipe-contrib-label">Contribution</div>
             <div class="pipe-val" id="pipe-contrib">—</div>
           </div>
-          <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+          <div class="pipe-connector" aria-hidden="true"><span class="pipe-dot"></span></div>
           <div class="pipe-node">
             <div class="readout-label" id="pipe-total-label">Running total</div>
             <div class="pipe-val" id="pipe-total">—</div>
           </div>
-          <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+          <div class="pipe-connector" aria-hidden="true"><span class="pipe-dot"></span></div>
           <div class="pipe-node">
             <div class="readout-label">Mod gate</div>
             <div class="pipe-val is-caught" id="pipe-mod">—</div>

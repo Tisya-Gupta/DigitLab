@@ -190,7 +190,7 @@
       if (reducedMotion) return showFinal();
 
       const start = performance.now();
-      const duration = 750;
+      const duration = 900;
       function frame(now) {
         const u = Math.min(1, (now - start) / duration);
         const eased = 1 - Math.pow(1 - u, 3);
@@ -257,7 +257,7 @@
       pipeContribEl.textContent = 'c -> ' + step.contribution;
       pipeTotalEl.textContent = 'state = ' + step.runningTotal;
       pipeModEl.textContent = machineStepIdx === m.steps.length - 1
-        ? (m.remainder === 0 ? 'D5 = 0 (VALID)' : 'D5 != 0')
+        ? (m.remainder === 0 ? '■ D5 = 0 (Valid)' : '□ D5 != 0')
         : 'in progress';
     } else {
       pipeGateLabelEl.textContent = 'Weight gate';
@@ -267,8 +267,15 @@
       pipeContribEl.textContent = '+' + step.contribution;
       pipeTotalEl.textContent = String(step.runningTotal);
       pipeModEl.textContent = machineStepIdx === m.steps.length - 1
-        ? (m.total + ' mod ' + m.modulus + ' = ' + m.remainder)
+        ? (m.remainder === 0 ? '■ ' : '□ ') + m.total + ' mod ' + m.modulus + ' = ' + m.remainder
         : 'mod ' + m.modulus;
+    }
+
+    const pipeEl = $('machine-pipeline');
+    if (pipeEl && !reducedMotion) {
+      pipeEl.classList.remove('is-pulsing');
+      void pipeEl.offsetWidth;
+      pipeEl.classList.add('is-pulsing');
     }
   }
 
@@ -323,6 +330,8 @@
       });
       machineTabsEl.appendChild(btn);
     });
+
+    wireTablistArrows(machineTabsEl, '.machine-tab');
 
     const playBtn = $('machine-play');
     const pauseBtn = $('machine-pause');
