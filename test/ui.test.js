@@ -264,7 +264,7 @@ test('Web UI supports verify, compute, repair, caught/unnoticed toggle, and sche
   schemeTabs[1].click(); // GS1 Barcode
   input.value = '978-0-13-110362-7';
   validatorForm.dispatchEvent({ type: 'submit' });
-  assert.match(banner.textContent, /Valid EAN-13/);
+  assert.match(banner.textContent, /Valid — EAN-13/);
   assert.equal(traceBody.children.length, 13);
   assert.equal(simResults.classList.contains('hidden'), false);
   assert.ok(reportList.children.length > 0);
@@ -294,13 +294,20 @@ test('Web UI supports verify, compute, repair, caught/unnoticed toggle, and sche
   assert.equal(verifyModeBtn.classList.contains('active'), true);
   assert.match(banner.textContent, /Valid/);
 
-  // Test invalid number and one-click repair
+  // Test invalid number and one-click repair via #use-valid-check-btn
   input.value = '79927398714';
   validatorForm.dispatchEvent({ type: 'submit' });
-  assert.match(banner.textContent, /Invalid check digit/);
-  const repairBtn = banner.children.find((c) => c.tagName === 'BUTTON');
-  assert.ok(repairBtn);
+  assert.match(banner.textContent, /Mismatch/);
+  const repairBtn = banner.children.find((c) => c.id === 'use-valid-check-btn');
+  assert.ok(repairBtn, 'Expected #use-valid-check-btn on mismatch');
   repairBtn.click();
   assert.equal(input.value, '79927398713');
+  assert.match(banner.textContent, /Valid/);
+
+  // Test Inspect in verifier loads mutated number into #number-input and re-verifies
+  const inspectBtn = reportList.children[0].children.find((c) => c.tagName === 'BUTTON');
+  assert.ok(inspectBtn);
+  inspectBtn.click();
+  assert.equal(verifyModeBtn.classList.contains('active'), true);
   assert.match(banner.textContent, /Valid/);
 });

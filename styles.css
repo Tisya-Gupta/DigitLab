@@ -1,7 +1,7 @@
 /* Restyled workbench styles for lab.html, layered on top of theme.css */
 
 .page {
-  max-width: 1020px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 28px 20px 56px;
 }
@@ -179,9 +179,9 @@ h3 {
 .field-wrap input {
   width: 100%;
   font-family: var(--mono);
-  font-size: 16px;
+  font-size: 20px;
   font-variant-numeric: tabular-nums;
-  padding: 9px 12px;
+  padding: 10px 12px;
   border: 1px solid var(--border-strong);
   border-radius: 2px;
   background: var(--bg-deep);
@@ -398,9 +398,9 @@ h3 {
 }
 
 .bar-track {
-  width: 110px;
+  width: 120px;
   height: 6px;
-  background: var(--slipped-bg);
+  background: var(--slipped);
   border: 1px solid var(--border);
   overflow: hidden;
   display: inline-block;

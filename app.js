@@ -185,20 +185,21 @@
       renderTrace(res.steps, res.total, res.remainder);
 
       if (res.valid) {
-        showBanner('valid', 'Valid ' + res.variant + ' (' + res.normalized + ')',
+        showBanner('valid', '■ Valid — ' + res.variant + ' (' + res.normalized + ')',
           'Check digit "' + res.actualCheckDigit + '" matches expected "' + res.expectedCheckDigit + '".');
         state.lastValid = res.normalized;
         runSimulation(res.normalized);
       } else {
         const fixed = res.payload + res.expectedCheckDigit;
         const fixBtn = el('button', 'btn btn-ghost btn-sm', 'Use valid check digit (' + res.expectedCheckDigit + ')');
+        fixBtn.id = 'use-valid-check-btn';
         fixBtn.type = 'button';
         fixBtn.addEventListener('click', () => {
           inputEl.value = fixed;
           handleSubmit();
         });
-        showBanner('alert', 'Invalid check digit for ' + res.variant,
-          'Got "' + res.actualCheckDigit + '", expected "' + res.expectedCheckDigit + '" (valid number: ' + fixed + ').', fixBtn);
+        showBanner('alert', '□ Mismatch — expected ' + res.expectedCheckDigit + ', got ' + res.actualCheckDigit,
+          res.variant + ' (' + res.normalized + ') failed check-digit validation (repaired: ' + fixed + ').', fixBtn);
         resetOutput('Current number has a check-digit mismatch. Click "Use valid check digit" above to simulate typing mistakes.', true);
       }
       return;
@@ -329,7 +330,11 @@
           ? el('span', isSlipped ? 'diff-hit' : 'diff-hit-caught', item.mutated[i])
           : document.createTextNode(item.mutated[i]));
       }
-      top.append(code, el('span', 'cat-badge', item.categoryLabel), el('span', 'report-desc', item.description));
+      top.append(
+        code,
+        el('span', 'cat-badge', (isSlipped ? '□ Slipped' : '■ Caught') + ' · ' + item.categoryLabel),
+        el('span', 'report-desc', item.description)
+      );
 
       const reason = isSlipped
         ? item.reason
@@ -338,7 +343,7 @@
             : 'Rejected by check digit (remainder ' + item.remainder + ' != 0).');
       left.append(top, el('p', 'report-reason', reason));
 
-      const inspectBtn = el('button', 'btn btn-ghost btn-sm', 'Inspect in Verifier');
+      const inspectBtn = el('button', 'btn btn-ghost btn-sm', 'Inspect in verifier');
       inspectBtn.type = 'button';
       inspectBtn.addEventListener('click', () => {
         inputEl.value = item.mutated;

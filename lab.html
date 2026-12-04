@@ -50,8 +50,8 @@
             <p class="panel-desc" id="scheme-summary"></p>
           </div>
           <div class="segmented" role="tablist" aria-label="Mode">
-            <button type="button" class="seg-btn active" data-mode="verify" role="tab" aria-selected="true">Verify Number</button>
-            <button type="button" class="seg-btn" data-mode="compute" role="tab" aria-selected="false">Compute Check Digit</button>
+            <button type="button" class="seg-btn active" id="mode-verify-btn" data-mode="verify" role="tab" aria-selected="true">Verify Number</button>
+            <button type="button" class="seg-btn" id="mode-compute-btn" data-mode="compute" role="tab" aria-selected="false">Compute Check Digit</button>
           </div>
         </div>
 
@@ -79,7 +79,7 @@
 
         <div id="trace-wrap" class="trace-wrap hidden">
           <div class="trace-head">
-            <h3>Table 1. Step-by-Step Calculation</h3>
+            <h3>Table 1 — Step-by-step calculation</h3>
             <span class="trace-formula" id="trace-formula"></span>
           </div>
           <div class="trace-scroll">
@@ -127,7 +127,7 @@
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Table 2. Error Category</th>
+                  <th>Table 2 — Detection by error class</th>
                   <th class="num">Tested</th>
                   <th class="num">Caught</th>
                   <th class="num">Unnoticed</th>
